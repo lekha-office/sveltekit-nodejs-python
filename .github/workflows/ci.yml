@@ -19,6 +19,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Ensure shell scripts are executable
+        run: |
+          git ls-files -z "*.sh" "**/*.sh" | xargs -0 -r chmod +x
+          git ls-files -z "*.sh" "**/*.sh" | xargs -0 -r git update-index --chmod=+x
+
       - name: Check npm lockfile
         id: lockfile
         run: |

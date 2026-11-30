@@ -30,8 +30,8 @@
     "test": "vitest run && npm run test:python",
     "test:watch": "vitest",
     "browser-test": "playwright test",
-    "test:sandbox": "./scripts/run-sandbox-tests.sh test",
-    "ci:sandbox": "./scripts/run-sandbox-tests.sh ci",
+    "test:sandbox": "bash ./scripts/run-sandbox-tests.sh test",
+    "ci:sandbox": "bash ./scripts/run-sandbox-tests.sh ci",
     "ci": "CI=true npm run build && CI=true npm run check && CI=true npm run test && CI=true npm run browser-test"
   },
   "devDependencies": {
