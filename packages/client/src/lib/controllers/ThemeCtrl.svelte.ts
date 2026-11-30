@@ -11,17 +11,27 @@ function detectInitialTheme(): ThemeMode {
       return 'dark';
     }
   } catch {
-    // Ignore
+    // Ignore storage access errors in restricted contexts
   }
   return 'light';
 }
 
+/**
+ * Reactive theme controller synchronizing both `data-theme` and `.dark` class
+ * on `<html>` alongside `<meta name="theme-color">` for seamless Light/Dark mode.
+ */
 export class ThemeCtrl {
   public mode = $state<ThemeMode>(detectInitialTheme());
 
   public apply(): void {
     if (typeof document !== 'undefined') {
+      const isDark = this.mode === 'dark';
       document.documentElement.setAttribute('data-theme', this.mode);
+      document.documentElement.classList.toggle('dark', isDark);
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) {
+        themeMeta.setAttribute('content', isDark ? '#09090b' : '#fafafa');
+      }
     }
   }
 
@@ -31,7 +41,7 @@ export class ThemeCtrl {
       try {
         localStorage.setItem(THEME_STORAGE_KEY, next);
       } catch {
-        // Ignore
+        // Ignore storage write errors
       }
     }
     this.apply();

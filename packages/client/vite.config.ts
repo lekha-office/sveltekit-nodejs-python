@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sveltekit } from '@sveltejs/kit/vite';
+import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, loadEnv, type Plugin, type ProxyOptions } from 'vite';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -207,7 +208,7 @@ export default defineConfig(({ mode }) => {
         process.env.APP_VERSION || new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19) + 'Z'
       ),
     },
-    plugins: [safeWindowFetchPlugin(), sveltekit(), pwaCacheHeadersPlugin(), pwaSpaFallbackPlugin()],
+    plugins: [tailwindcss(), safeWindowFetchPlugin(), sveltekit(), pwaCacheHeadersPlugin(), pwaSpaFallbackPlugin()],
     server: {
       host: '0.0.0.0',
       port: clientPort,
