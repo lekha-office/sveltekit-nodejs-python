@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+packages/*/node_modules/
+.venv/
+packages/*/.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Build outputs
+dist/
+build/
+.svelte-kit/
+packages/*/dist/
+packages/*/build/
+packages/*/build.old*/
+packages/*/.svelte-kit/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+packages/*/.env
+packages/*/.env.local
+
+# Local runtime data & SQLite databases
+.data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+
+# Logs & Test artifacts
+*.log
+npm-debug.log*
+test-results/
+playwright-report/
+blob-report/
+coverage/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,43 @@
+{
+  "name": "sveltekit-pwa-boilerplate",
+  "version": "1.0.0",
+  "private": true,
+  "description": "General-purpose Offline-First SvelteKit SPA + ExpressJS Monorepo PWA Boilerplate",
+  "type": "module",
+  "workspaces": [
+    "packages/shared-lib",
+    "packages/server",
+    "packages/client"
+  ],
+  "scripts": {
+    "dev": "npm run build:shared && concurrently -n server,client -c blue,green --kill-others-on-fail \"SERVER_PORT=${SERVER_PORT:-5181} npm run dev:server\" \"npm run dev:client\"",
+    "dev:orchestrator": "node scripts/dev.mjs",
+    "dev:all": "ENABLE_PYTHON_SERVICE=true node scripts/dev.mjs",
+    "dev:shared": "npm run dev --workspace=packages/shared-lib",
+    "dev:server": "npm run dev --workspace=packages/server",
+    "dev:client": "npm run dev --workspace=packages/client",
+    "dev:python": "bash ./scripts/run-python-service.sh --reload --reload-dir app",
+    "setup:python": "bash ./scripts/setup-python-service.sh",
+    "build": "npm run build:shared && npm run build:server && npm run build:client",
+    "build:shared": "npm run build --workspace=packages/shared-lib",
+    "build:server": "npm run build --workspace=packages/server",
+    "build:client": "npm run build --workspace=packages/client",
+    "start": "npm run start --workspace=packages/server",
+    "preview": "concurrently -n server,client -c blue,green \"npm run start\" \"npm run preview --workspace=packages/client\"",
+    "check:modes": "bash scripts/lint-git-modes.sh",
+    "check": "npm run check:modes && npm run check --workspace=packages/shared-lib && npm run check --workspace=packages/server && npm run check --workspace=packages/client",
+    "test:python": "python3 -m unittest discover -s packages/python-service/tests -p \"test_*.py\" -v",
+    "test": "vitest run && npm run test:python",
+    "test:watch": "vitest",
+    "browser-test": "playwright test",
+    "test:sandbox": "./scripts/run-sandbox-tests.sh test",
+    "ci:sandbox": "./scripts/run-sandbox-tests.sh ci",
+    "ci": "CI=true npm run build && CI=true npm run check && CI=true npm run test && CI=true npm run browser-test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.1",
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.0"
+  }
+}

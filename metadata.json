@@ -1,0 +1,6 @@
+{
+  "name": "SvelteKit Node.js PWA Boilerplate",
+  "description": "Offline-first SvelteKit SPA + Express.js monorepo PWA boilerplate with SQLite, JWT/CSRF auth, and FastAPI Python sidecar.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
