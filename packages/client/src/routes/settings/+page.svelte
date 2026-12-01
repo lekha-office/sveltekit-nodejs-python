@@ -76,20 +76,20 @@
         type="button"
         onclick={() => themeCtrl.setTheme('light')}
         class={cn(
-          'flex min-h-[72px] cursor-pointer items-center justify-between rounded-2xl border p-4 text-left touch-manipulation',
-          'transition-[background-color,border-color,transform] duration-150 active:scale-[0.99]',
+          'flex min-h-[76px] cursor-pointer items-center justify-between rounded-2xl p-4 text-left touch-manipulation',
+          'transition-[transform,box-shadow,border-color] duration-150 active:scale-[0.985]',
           themeCtrl.mode === 'light'
-            ? 'border-brand bg-brand-soft/60 text-ink'
-            : 'border-line bg-canvas text-muted hover:bg-subtle hover:text-ink'
+            ? 'liquid-glass border-brand/60 text-ink'
+            : 'liquid-glass-well text-muted hover:text-ink'
         )}
       >
         <div class="flex items-center gap-3.5">
-          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-ink">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl liquid-glass text-ink">
             <Sun size={19} aria-hidden="true" />
           </span>
           <div>
-            <p class="font-display text-sm font-semibold text-ink">Light Mode</p>
-            <p class="text-xs text-muted">High-contrast daylight surface</p>
+            <p class="font-display text-sm font-semibold text-ink">Light Glass</p>
+            <p class="text-xs text-muted">Refractive cool-pearl atmosphere</p>
           </div>
         </div>
         {#if themeCtrl.mode === 'light'}
@@ -101,20 +101,20 @@
         type="button"
         onclick={() => themeCtrl.setTheme('dark')}
         class={cn(
-          'flex min-h-[72px] cursor-pointer items-center justify-between rounded-2xl border p-4 text-left touch-manipulation',
-          'transition-[background-color,border-color,transform] duration-150 active:scale-[0.99]',
+          'flex min-h-[76px] cursor-pointer items-center justify-between rounded-2xl p-4 text-left touch-manipulation',
+          'transition-[transform,box-shadow,border-color] duration-150 active:scale-[0.985]',
           themeCtrl.mode === 'dark'
-            ? 'border-brand bg-brand-soft/60 text-ink'
-            : 'border-line bg-canvas text-muted hover:bg-subtle hover:text-ink'
+            ? 'liquid-glass border-brand/60 text-ink'
+            : 'liquid-glass-well text-muted hover:text-ink'
         )}
       >
         <div class="flex items-center gap-3.5">
-          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-ink">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl liquid-glass text-ink">
             <Moon size={19} aria-hidden="true" />
           </span>
           <div>
-            <p class="font-display text-sm font-semibold text-ink">Dark Mode</p>
-            <p class="text-xs text-muted">Low-glare obsidian canvas</p>
+            <p class="font-display text-sm font-semibold text-ink">Dark Glass</p>
+            <p class="text-xs text-muted">Obsidian sapphire frosted depth</p>
           </div>
         </div>
         {#if themeCtrl.mode === 'dark'}
@@ -155,7 +155,11 @@
     </div>
 
     {#if cleared}
-      <p class="mt-3 flex items-center gap-1.5 text-xs font-medium text-success">
+      <p
+        class="mt-3 flex items-center gap-1.5 text-xs font-medium text-success"
+        role="status"
+        data-message-type="info"
+      >
         <CheckCircle2 size={15} aria-hidden="true" />
         <span>Local IndexedDB stores cleared.</span>
       </p>

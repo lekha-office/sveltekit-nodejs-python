@@ -122,25 +122,25 @@
 
   <!-- 2x2 -> 4-Column Metric Summary Cards -->
   <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-    <Card class="p-4">
+    <Card interactive class="p-4">
       <p class="text-xs font-medium text-muted">SW Status</p>
       <p class="mt-1.5 truncate font-mono text-base font-bold capitalize text-ink">
         {pwaService.swStatus}
       </p>
     </Card>
-    <Card class="p-4">
+    <Card interactive class="p-4">
       <p class="text-xs font-medium text-muted">Cache Buckets</p>
       <p class="mt-1.5 font-mono text-base font-bold tabular-nums text-ink">
         {cacheNames.length}
       </p>
     </Card>
-    <Card class="p-4">
+    <Card interactive class="p-4">
       <p class="text-xs font-medium text-muted">IndexedDB</p>
       <p class="mt-1.5 truncate font-mono text-base font-bold tabular-nums text-ink">
         {idbCounts.notes} notes · {idbCounts.syncQueue} queued
       </p>
     </Card>
-    <Card class="p-4">
+    <Card interactive class="p-4">
       <p class="text-xs font-medium text-muted">OPFS Files</p>
       <p class="mt-1.5 truncate font-mono text-base font-bold tabular-nums text-ink">
         {opfsInfo.supported ? `${opfsInfo.fileCount} files` : 'Unsupported'}
@@ -150,7 +150,7 @@
 
   <!-- Touch-Friendly Bits UI Tabs -->
   <Tabs bind:value={activeTab} items={labTabs} class="space-y-4">
-    <BitsTabs.Content value="storage" class="focus:outline-none">
+    <BitsTabs.Content value="storage" class="focus:outline-none liquid-enter">
       <div class="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
         <Card>
           <div class="flex items-center gap-2 text-ink">
@@ -160,7 +160,7 @@
 
           <Separator class="my-4" />
 
-          <dl class="divide-y divide-line text-sm">
+          <dl class="divide-y divide-line text-sm" data-diagnostic>
             <div class="flex min-h-[44px] items-center justify-between py-2">
               <dt class="text-muted">SW Status</dt>
               <dd class="font-mono text-xs font-medium capitalize text-ink">{pwaService.swStatus}</dd>
@@ -188,7 +188,7 @@
 
           <Separator class="my-4" />
 
-          <dl class="divide-y divide-line text-sm">
+          <dl class="divide-y divide-line text-sm" data-diagnostic>
             <div class="flex min-h-[44px] items-center justify-between py-2">
               <dt class="text-muted">IndexedDB Notes</dt>
               <dd class="font-mono text-xs font-semibold tabular-nums text-ink">{idbCounts.notes}</dd>
@@ -212,7 +212,7 @@
       </div>
     </BitsTabs.Content>
 
-    <BitsTabs.Content value="health" class="focus:outline-none">
+    <BitsTabs.Content value="health" class="focus:outline-none liquid-enter">
       <Card>
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div class="flex items-center gap-2 text-ink">
@@ -234,12 +234,14 @@
         </div>
 
         <pre
-          class="mt-4 overflow-x-auto rounded-xl border border-line bg-canvas p-4 font-mono text-xs leading-relaxed text-ink"
+          class="mt-4 overflow-x-auto rounded-2xl liquid-glass-well p-4 font-mono text-xs leading-relaxed text-ink"
+          data-diagnostic
+          data-message-type="diagnostic"
         >{healthJson}</pre>
       </Card>
     </BitsTabs.Content>
 
-    <BitsTabs.Content value="config" class="focus:outline-none">
+    <BitsTabs.Content value="config" class="focus:outline-none liquid-enter">
       <Card>
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div class="flex items-center gap-2 text-ink">
@@ -260,7 +262,9 @@
         </div>
 
         <pre
-          class="mt-4 overflow-x-auto rounded-xl border border-line bg-canvas p-4 font-mono text-xs leading-relaxed text-ink"
+          class="mt-4 overflow-x-auto rounded-2xl liquid-glass-well p-4 font-mono text-xs leading-relaxed text-ink"
+          data-diagnostic
+          data-message-type="diagnostic"
         >{JSON.stringify(configCtrl.config, null, 2)}</pre>
       </Card>
     </BitsTabs.Content>

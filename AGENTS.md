@@ -29,6 +29,15 @@ This document defines the architectural boundaries, security standards, offline-
 
 * **UI vs. Logic Separation:** Keep Svelte components focused on rendering and interaction; place business logic, IndexedDB storage, and API calls in `src/lib/controllers/`, `src/lib/services/`, and `src/lib/api/`.
 * **Theme Support (Light / Dark):** Every component and page must use semantic CSS variables from `src/app.css` (`--bg-primary`, `--bg-surface`, `--text-primary`, `--text-muted`, `--color-primary`, `--border-color`). Never hardcode colors.
+* **Touchscreen Text Selection Policy (Unselectable by Default):**
+  * All client UI text must remain unselectable by default (`user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;` in `src/app.css`) so touch scrolling, tapping, and mobile gestures never accidentally highlight UI chrome.
+  * Text must remain selectable with full copy & paste support (`user-select: text; -webkit-user-select: text; -webkit-touch-callout: default;`) inside:
+    * Textboxes, inputs, and form fields (`input`, `textarea`, `select`, `[contenteditable]`, `[role="textbox"]`, `[role="searchbox"]`, `[role="combobox"]`, `[role="spinbutton"]`)
+    * Markdown editors (`[data-markdown-editor]`, `.markdown-editor`)
+    * Chat boxes (`[data-chat-box]`, `.chat-box`, `[role="log"]`)
+    * Info, warning, debug, error, and diagnostic messages (`[role="alert"]`, `[role="status"]`, `[aria-live]`, `[data-message-type]`, `[data-diagnostic]`, `pre`, `code`, `samp`)
+    * Popup toast messages and notification messages (`[data-toast]`, `[data-sonner-toast]`, `.toast`, `[data-notification]`)
+  * Tag any new message, toast, notification, diagnostic, markdown editor, or chat box container with the matching semantic role/data attribute (or `selectable-text` / `data-selectable="true"`), while keeping action buttons inside those containers non-selectable (`select-none`).
 * **Form & Input Security:** Set `autocomplete="off"`, `data-form-type="other"`, and `spellcheck="false"` on text inputs/textareas by default (except on `/` and `/login`).
 * **Authenticated Requests (`authFetch`):** Always use `authFetch()` from `src/lib/api/authFetch.ts` for authenticated API calls. It attaches `Authorization: Bearer ...`, `X-CSRF-Token` on mutations, `cache: 'no-store'`, and automatically refreshes expired access tokens on `401`.
 * **Offline-First Execution:**

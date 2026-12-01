@@ -30,7 +30,7 @@ export class ThemeCtrl {
       document.documentElement.classList.toggle('dark', isDark);
       const themeMeta = document.querySelector('meta[name="theme-color"]');
       if (themeMeta) {
-        themeMeta.setAttribute('content', isDark ? '#09090b' : '#fafafa');
+        themeMeta.setAttribute('content', isDark ? '#060911' : '#eef2f8');
       }
     }
   }

@@ -65,19 +65,33 @@
   }
 </script>
 
-<div class="flex min-h-dvh flex-col bg-canvas text-ink">
-  <!-- Compact Touch-First Top App Bar (56px height) -->
-  <header
-    class="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur-md"
-  >
+<!-- GPU-Composited Ambient Refractive Light Field (powers 3D Liquid Glass refraction) -->
+<div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-canvas" aria-hidden="true">
+  <div
+    class="liquid-orb-a absolute -left-24 -top-24 h-[28rem] w-[28rem] rounded-full blur-3xl sm:h-[36rem] sm:w-[36rem]"
+    style="background: radial-gradient(circle, var(--orb-1) 0%, transparent 70%);"
+  ></div>
+  <div
+    class="liquid-orb-b absolute -right-24 top-1/4 h-[26rem] w-[26rem] rounded-full blur-3xl sm:h-[34rem] sm:w-[34rem]"
+    style="background: radial-gradient(circle, var(--orb-2) 0%, transparent 70%);"
+  ></div>
+  <div
+    class="liquid-orb-a absolute bottom-0 left-1/3 h-[24rem] w-[24rem] rounded-full blur-3xl sm:h-[32rem] sm:w-[32rem]"
+    style="background: radial-gradient(circle, var(--orb-3) 0%, transparent 70%);"
+  ></div>
+</div>
+
+<div class="relative flex min-h-dvh flex-col text-ink">
+  <!-- Compact 3D Liquid Glass Top App Bar (56px height) -->
+  <header class="sticky top-0 z-30 border-b border-line liquid-glass-bar">
     <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-      <!-- Left: Brand Emblem + Single-Line Title -->
+      <!-- Left: Specular Brand Emblem + Single-Line Title -->
       <a
         href="/"
-        class="flex min-h-[44px] min-w-0 items-center gap-2.5 text-ink no-underline active:opacity-80 whitespace-nowrap shrink-0"
+        class="flex min-h-[44px] min-w-0 items-center gap-2.5 text-ink no-underline transition-transform duration-150 active:scale-95 whitespace-nowrap shrink-0"
       >
         <span
-          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand font-display text-sm font-bold text-brand-contrast"
+          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl liquid-glass-brand border border-white/25 font-display text-sm font-bold text-brand-contrast"
           aria-hidden="true"
         >
           S
@@ -88,7 +102,7 @@
         </span>
       </a>
 
-      <!-- Center: Desktop Touch-Sized Navigation Links (Mobile uses Fixed Bottom Tab Bar) -->
+      <!-- Center: Desktop Frosted Navigation Bar (Mobile uses Fixed Bottom Glass Dock) -->
       <nav class="hidden lg:flex lg:items-center lg:gap-1" aria-label="Main Navigation">
         {#each navItems as item (item.href)}
           {@const active = isActive(item.href, $page.url.pathname)}
@@ -97,9 +111,9 @@
             href={item.href}
             aria-current={active ? 'page' : undefined}
             class={cn(
-              'inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3.5 text-sm font-medium no-underline whitespace-nowrap shrink-0 touch-manipulation',
-              'transition-[background-color,color,transform] duration-150 active:scale-[0.98]',
-              active ? 'bg-brand-soft text-brand' : 'text-muted hover:bg-subtle hover:text-ink'
+              'inline-flex min-h-[44px] items-center gap-2 rounded-2xl px-3.5 text-sm font-medium no-underline whitespace-nowrap shrink-0 touch-manipulation',
+              'transition-[background-color,color,transform,box-shadow] duration-150 active:scale-[0.97]',
+              active ? 'liquid-glass text-brand' : 'text-muted hover:bg-subtle/70 hover:text-ink'
             )}
           >
             <NavIcon size={17} aria-hidden="true" />
@@ -135,7 +149,7 @@
           type="button"
           aria-label="Toggle theme"
           onclick={() => themeCtrl.toggle()}
-          class="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl text-muted transition-[background-color,color,transform] duration-150 hover:bg-subtle hover:text-ink active:scale-95 active:bg-subtle touch-manipulation"
+          class="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-2xl text-muted transition-[background-color,color,transform] duration-150 hover:bg-subtle/80 hover:text-ink active:scale-95 touch-manipulation"
         >
           {#if themeCtrl.mode === 'light'}
             <Moon size={19} aria-hidden="true" />
@@ -149,9 +163,9 @@
             type="button"
             aria-label="Open account sheet"
             onclick={() => (accountSheetOpen = true)}
-            class="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-surface px-2.5 text-sm font-medium text-ink transition-[background-color,transform] duration-150 hover:bg-subtle active:scale-95 touch-manipulation sm:px-3.5"
+            class="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-2 rounded-2xl liquid-glass px-2.5 text-sm font-medium text-ink transition-[transform,box-shadow] duration-150 active:scale-95 touch-manipulation sm:px-3.5"
           >
-            <User size={18} class="text-brand shrink-0" aria-hidden="true" />
+            <User size={18} class="shrink-0 text-brand" aria-hidden="true" />
             <span class="hidden max-w-[110px] truncate sm:inline">
               {authCtrl.user.displayName}
             </span>
@@ -169,8 +183,10 @@
   <!-- PWA Update Notification Bar -->
   {#if pwaService.updateAvailable}
     <div
-      class="border-b border-line bg-brand-soft px-4 py-2.5 text-sm font-medium text-ink"
+      class="border-b border-line bg-brand-soft/80 backdrop-blur-md px-4 py-2.5 text-sm font-medium text-ink"
       role="status"
+      data-notification
+      data-message-type="info"
     >
       <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
         <span>A new version of the app is ready.</span>
@@ -187,7 +203,8 @@
     <div class="mx-auto mt-4 w-full max-w-6xl space-y-2 px-4 sm:px-6 lg:px-8" role="alert">
       {#each $errorCtrl as err (err.id)}
         <div
-          class="flex items-center justify-between gap-3 rounded-2xl border border-danger/30 bg-surface px-4 py-3 text-sm text-ink"
+          class="flex items-center justify-between gap-3 rounded-2xl liquid-glass border-danger/30 px-4 py-3 text-sm text-ink liquid-enter"
+          data-message-type="error"
         >
           <div class="flex min-w-0 items-center gap-2.5">
             <AlertCircle size={18} class="shrink-0 text-danger" aria-hidden="true" />
@@ -201,17 +218,21 @@
     </div>
   {/if}
 
-  <!-- Main Scrollable Viewport (extra bottom clearance for fixed mobile tab bar) -->
+  <!-- Main Scrollable Viewport with Smooth GPU-Composited Route Entrance -->
   <main class="mx-auto w-full max-w-6xl flex-1 px-4 pt-5 pb-24 sm:px-6 sm:pt-7 lg:px-8 lg:pb-12">
-    {@render children()}
+    {#key $page.url.pathname}
+      <div class="liquid-enter">
+        {@render children()}
+      </div>
+    {/key}
   </main>
 
-  <!-- Fixed Mobile & Tablet Bottom Tab Bar (Natural Thumb Zone, 64px + safe-area) -->
+  <!-- Fixed 3D Liquid Glass Bottom Tab Bar (Mobile & Tablet Thumb Zone) -->
   <nav
-    class="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/92 backdrop-blur-md pb-[env(safe-area-inset-bottom)] lg:hidden"
+    class="fixed inset-x-0 bottom-0 z-40 border-t border-line liquid-glass-bar pb-[env(safe-area-inset-bottom)] lg:hidden"
     aria-label="Bottom Navigation"
   >
-    <div class="grid h-16 grid-cols-4 items-center px-1">
+    <div class="grid h-16 grid-cols-4 items-center gap-1 px-2">
       {#each navItems as item (item.href)}
         {@const active = isActive(item.href, $page.url.pathname)}
         {@const NavIcon = item.icon}
@@ -219,13 +240,13 @@
           href={item.href}
           aria-current={active ? 'page' : undefined}
           class={cn(
-            'relative flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl no-underline touch-manipulation',
-            'transition-[color,transform] duration-150 active:scale-95',
-            active ? 'text-brand' : 'text-muted'
+            'relative flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-2xl no-underline touch-manipulation',
+            'transition-[color,transform,background-color,box-shadow] duration-150 active:scale-95',
+            active ? 'liquid-glass text-brand' : 'text-muted'
           )}
         >
           <span class="relative inline-flex items-center justify-center">
-            <NavIcon size={22} strokeWidth={active ? 2.25 : 1.85} aria-hidden="true" />
+            <NavIcon size={21} strokeWidth={active ? 2.25 : 1.85} aria-hidden="true" />
             {#if item.href === '/notes' && notesCtrl.pendingSyncCount > 0}
               <span
                 class="absolute -right-3 -top-1 font-mono text-[10px] font-bold tabular-nums text-warning"
@@ -241,17 +262,17 @@
   </nav>
 </div>
 
-<!-- Touch-First Account & Quick Controls Bottom Sheet (Replaces desktop dropdown menus) -->
+<!-- 3D Liquid Glass Account & Quick Controls Bottom Sheet -->
 <Sheet
   bind:open={accountSheetOpen}
   title={authCtrl.user?.displayName ?? 'Account'}
   description={authCtrl.user?.email ?? 'Signed in session'}
 >
   <div class="space-y-3">
-    <div class="flex min-h-[56px] items-center justify-between rounded-2xl border border-line bg-canvas px-4">
+    <div class="flex min-h-[56px] items-center justify-between rounded-2xl liquid-glass-well px-4">
       <div class="space-y-0.5">
         <p class="text-sm font-medium text-ink">Dark Mode</p>
-        <p class="text-xs text-muted">Switch light or obsidian dark canvas</p>
+        <p class="text-xs text-muted">Switch pearl light or obsidian glass</p>
       </div>
       <Switch
         checked={themeCtrl.mode === 'dark'}
@@ -267,7 +288,7 @@
           accountSheetOpen = false;
           void pwaService.promptInstall();
         }}
-        class="flex min-h-[56px] w-full cursor-pointer items-center justify-between rounded-2xl border border-line bg-canvas px-4 text-left transition-colors active:bg-subtle hover:bg-subtle touch-manipulation"
+        class="flex min-h-[56px] w-full cursor-pointer items-center justify-between rounded-2xl liquid-glass-well px-4 text-left transition-transform duration-150 active:scale-[0.985] touch-manipulation"
       >
         <span class="flex items-center gap-3 text-sm font-medium text-ink">
           <Download size={18} class="text-brand" aria-hidden="true" />
@@ -280,7 +301,7 @@
     <a
       href="/settings"
       onclick={() => (accountSheetOpen = false)}
-      class="flex min-h-[56px] w-full items-center justify-between rounded-2xl border border-line bg-canvas px-4 text-sm font-medium text-ink no-underline transition-colors active:bg-subtle hover:bg-subtle touch-manipulation"
+      class="flex min-h-[56px] w-full items-center justify-between rounded-2xl liquid-glass-well px-4 text-sm font-medium text-ink no-underline transition-transform duration-150 active:scale-[0.985] touch-manipulation"
     >
       <span class="flex items-center gap-3">
         <Settings size={18} class="text-muted" aria-hidden="true" />

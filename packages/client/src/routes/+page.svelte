@@ -92,7 +92,7 @@
 
   <!-- 2x2 Touch Metric Summary Grid (expands to 4 columns on lg:) -->
   <section class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" aria-label="Live runtime metrics">
-    <Card class="p-4 sm:p-5">
+    <Card interactive class="p-4 sm:p-5">
       <p class="text-xs font-medium text-muted">Connectivity</p>
       <div class="mt-2.5 flex items-center gap-2">
         {#if pwaService.isOnline}
@@ -112,7 +112,7 @@
       </p>
     </Card>
 
-    <Card class="p-4 sm:p-5">
+    <Card interactive class="p-4 sm:p-5">
       <p class="text-xs font-medium text-muted">Service Worker</p>
       <p class="mt-2.5 truncate font-display text-lg font-bold tracking-tight capitalize text-ink sm:text-xl">
         {pwaService.swStatus}
@@ -122,7 +122,7 @@
       </p>
     </Card>
 
-    <Card class="p-4 sm:p-5">
+    <Card interactive class="p-4 sm:p-5">
       <div class="flex items-start justify-between gap-2">
         <div>
           <p class="text-xs font-medium text-muted">Local Notes</p>
@@ -150,6 +150,7 @@
             stroke-linecap="round"
             stroke-dasharray={ringCircumference}
             stroke-dashoffset={ringOffset}
+            class="transition-[stroke-dashoffset] duration-300 ease-out"
           />
         </svg>
       </div>
@@ -158,7 +159,7 @@
       </p>
     </Card>
 
-    <Card class="p-4 sm:p-5">
+    <Card interactive class="p-4 sm:p-5">
       <p class="text-xs font-medium text-muted">Pending Sync</p>
       <p
         class="mt-2 font-mono text-2xl font-bold tabular-nums {notesCtrl.pendingSyncCount > 0
@@ -173,15 +174,15 @@
     </Card>
   </section>
 
-  <!-- Quick Touch Navigation Rows (min-h 60px interactive tap rows) -->
+  <!-- Quick Touch Navigation Rows (min-h 64px interactive tap rows) -->
   <Card padded={false} class="overflow-hidden">
     <div class="divide-y divide-line">
       <a
         href="/notes"
-        class="flex min-h-[64px] items-center justify-between gap-3 px-4 py-3 text-ink no-underline transition-colors active:bg-subtle hover:bg-subtle/60 touch-manipulation sm:px-5"
+        class="flex min-h-[64px] items-center justify-between gap-3 px-4 py-3 text-ink no-underline transition-[background-color,transform] duration-150 active:scale-[0.99] active:bg-subtle/70 hover:bg-subtle/50 touch-manipulation sm:px-5"
       >
         <div class="flex min-w-0 items-center gap-3.5">
-          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl liquid-glass-brand border border-white/25 text-brand-contrast">
             <NotebookText size={19} aria-hidden="true" />
           </span>
           <div class="min-w-0">
@@ -194,10 +195,10 @@
 
       <a
         href="/offline-lab"
-        class="flex min-h-[64px] items-center justify-between gap-3 px-4 py-3 text-ink no-underline transition-colors active:bg-subtle hover:bg-subtle/60 touch-manipulation sm:px-5"
+        class="flex min-h-[64px] items-center justify-between gap-3 px-4 py-3 text-ink no-underline transition-[background-color,transform] duration-150 active:scale-[0.99] active:bg-subtle/70 hover:bg-subtle/50 touch-manipulation sm:px-5"
       >
         <div class="flex min-w-0 items-center gap-3.5">
-          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-subtle text-ink">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl liquid-glass-well text-ink">
             <FlaskConical size={19} aria-hidden="true" />
           </span>
           <div class="min-w-0">
@@ -210,10 +211,10 @@
 
       <a
         href="/settings"
-        class="flex min-h-[64px] items-center justify-between gap-3 px-4 py-3 text-ink no-underline transition-colors active:bg-subtle hover:bg-subtle/60 touch-manipulation sm:px-5"
+        class="flex min-h-[64px] items-center justify-between gap-3 px-4 py-3 text-ink no-underline transition-[background-color,transform] duration-150 active:scale-[0.99] active:bg-subtle/70 hover:bg-subtle/50 touch-manipulation sm:px-5"
       >
         <div class="flex min-w-0 items-center gap-3.5">
-          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-subtle text-ink">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl liquid-glass-well text-ink">
             <Settings size={19} aria-hidden="true" />
           </span>
           <div class="min-w-0">

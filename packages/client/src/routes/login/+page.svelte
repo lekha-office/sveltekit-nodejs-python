@@ -63,6 +63,7 @@
         <div
           class="flex items-start gap-2.5 rounded-xl border border-danger/25 bg-danger-soft px-4 py-3 text-sm font-medium text-danger"
           role="alert"
+          data-message-type="error"
         >
           <AlertCircle size={18} class="mt-0.5 shrink-0" aria-hidden="true" />
           <span>{authCtrl.error}</span>

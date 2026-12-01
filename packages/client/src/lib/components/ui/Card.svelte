@@ -5,16 +5,24 @@
 
   type Props = {
     padded?: boolean;
+    interactive?: boolean;
     class?: string;
     children?: Snippet;
   } & HTMLAttributes<HTMLDivElement>;
 
-  let { padded = true, class: className = '', children, ...rest }: Props = $props();
+  let {
+    padded = true,
+    interactive = false,
+    class: className = '',
+    children,
+    ...rest
+  }: Props = $props();
 </script>
 
 <div
   class={cn(
-    'rounded-2xl border border-line bg-surface text-ink',
+    'relative rounded-3xl liquid-glass text-ink',
+    interactive && 'liquid-glass-interactive hover:-translate-y-0.5',
     padded && 'p-5 sm:p-6',
     className
   )}

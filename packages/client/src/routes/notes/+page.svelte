@@ -115,7 +115,8 @@
   <!-- Guest Mode Notice -->
   {#if !authCtrl.isAuthenticated}
     <div
-      class="flex flex-col gap-3 rounded-2xl border border-line bg-subtle/70 p-4 text-sm text-muted sm:flex-row sm:items-center sm:justify-between"
+      class="flex flex-col gap-3 rounded-3xl liquid-glass p-4 text-sm text-muted sm:flex-row sm:items-center sm:justify-between"
+      data-message-type="info"
     >
       <div class="flex items-start gap-2.5 sm:items-center">
         <Info size={18} class="mt-0.5 shrink-0 text-brand sm:mt-0" aria-hidden="true" />
@@ -270,10 +271,10 @@
               >
                 <span
                   class={cn(
-                    'flex h-6 w-6 items-center justify-center rounded-lg border-2 transition-colors duration-150',
+                    'flex h-6 w-6 items-center justify-center rounded-lg border transition-all duration-150',
                     note.completed
-                      ? 'border-brand bg-brand text-brand-contrast'
-                      : 'border-muted/50 bg-canvas text-transparent'
+                      ? 'border-transparent liquid-glass-brand text-brand-contrast'
+                      : 'border-muted/40 liquid-glass-well text-transparent'
                   )}
                 >
                   <Check size={14} strokeWidth={2.75} aria-hidden="true" />
@@ -355,7 +356,10 @@
       </div>
 
       {#if selectedNote.content}
-        <p class="whitespace-pre-wrap break-words rounded-2xl border border-line bg-canvas p-4 text-sm leading-relaxed text-ink">
+        <p
+          class="whitespace-pre-wrap break-words rounded-2xl liquid-glass-well p-4 text-sm leading-relaxed text-ink"
+          data-selectable="true"
+        >
           {selectedNote.content}
         </p>
       {:else}

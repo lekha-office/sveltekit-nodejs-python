@@ -31,7 +31,7 @@
 <BitsTabs.Root bind:value {onValueChange} class={cn('w-full', className)}>
   <BitsTabs.List
     class={cn(
-      'flex w-full items-center gap-1 overflow-x-auto rounded-2xl border border-line bg-subtle p-1',
+      'flex w-full items-center gap-1 overflow-x-auto rounded-2xl liquid-glass-well p-1',
       listClass
     )}
   >
@@ -40,8 +40,8 @@
         value={item.value}
         class={cn(
           'inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3.5 text-sm font-medium whitespace-nowrap shrink-0 touch-manipulation',
-          'text-muted transition-[background-color,color,transform] duration-150 active:scale-[0.98]',
-          'data-[state=active]:bg-surface data-[state=active]:text-ink data-[state=active]:shadow-xs'
+          'text-muted transition-[background-color,color,transform,box-shadow] duration-150 active:scale-[0.97]',
+          'data-[state=active]:liquid-glass data-[state=active]:text-ink'
         )}
       >
         <span>{item.label}</span>
