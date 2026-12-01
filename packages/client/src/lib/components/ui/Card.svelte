@@ -14,7 +14,7 @@
 
 <div
   class={cn(
-    'rounded-xl border border-line bg-surface text-ink',
+    'rounded-2xl border border-line bg-surface text-ink',
     padded && 'p-5 sm:p-6',
     className
   )}

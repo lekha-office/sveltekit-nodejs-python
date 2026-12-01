@@ -6,6 +6,7 @@
 
   type Props = {
     open?: boolean;
+    onOpenChange?: (open: boolean) => void;
     title: string;
     description?: string;
     class?: string;
@@ -15,6 +16,7 @@
 
   let {
     open = $bindable(false),
+    onOpenChange,
     title,
     description,
     class: className = '',
@@ -23,22 +25,28 @@
   }: Props = $props();
 </script>
 
-<BitsDialog.Root bind:open>
+<!-- Touch-first Bottom Sheet on mobile/tablet that adapts to a centered rounded-3xl modal on desktop -->
+<BitsDialog.Root bind:open {onOpenChange}>
   <BitsDialog.Portal>
     <BitsDialog.Overlay
-      class="fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs transition-opacity duration-150"
+      class="fixed inset-0 z-50 bg-ink/45 backdrop-blur-xs transition-opacity duration-150"
     />
     <BitsDialog.Content
       class={cn(
-        'fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2',
-        'rounded-xl border border-line bg-surface p-6 text-ink shadow-xl',
-        'focus:outline-none',
+        'fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col rounded-t-3xl border-t border-line bg-surface text-ink shadow-2xl',
+        'sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[calc(100%-2rem)] sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl sm:border',
+        'pb-[max(1.25rem,env(safe-area-inset-bottom))] focus:outline-none',
         className
       )}
     >
-      <div class="flex items-start justify-between gap-4">
-        <div class="space-y-1.5">
-          <BitsDialog.Title class="font-display text-lg font-semibold tracking-tight text-ink">
+      <!-- Centered Mobile Drag Handle Affordance -->
+      <div class="pt-3 pb-1 sm:hidden" aria-hidden="true">
+        <div class="mx-auto h-1.5 w-10 rounded-full bg-muted/30"></div>
+      </div>
+
+      <div class="flex items-start justify-between gap-3 px-5 pt-3 pb-2 sm:px-6 sm:pt-5">
+        <div class="space-y-1">
+          <BitsDialog.Title class="font-display text-lg font-bold tracking-tight text-ink">
             {title}
           </BitsDialog.Title>
           {#if description}
@@ -48,21 +56,21 @@
           {/if}
         </div>
         <BitsDialog.Close
-          class="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-subtle hover:text-ink"
-          aria-label="Close dialog"
+          class="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-xl text-muted transition-colors active:bg-subtle hover:bg-subtle hover:text-ink touch-manipulation"
+          aria-label="Close sheet"
         >
-          <X size={16} />
+          <X size={20} aria-hidden="true" />
         </BitsDialog.Close>
       </div>
 
       {#if children}
-        <div class="mt-4">
+        <div class="flex-1 overflow-y-auto px-5 py-3 sm:px-6">
           {@render children()}
         </div>
       {/if}
 
       {#if footer}
-        <div class="mt-6 flex items-center justify-end gap-2.5">
+        <div class="mt-2 flex flex-col-reverse gap-2.5 border-t border-line px-5 pt-4 sm:flex-row sm:justify-end sm:px-6">
           {@render footer()}
         </div>
       {/if}

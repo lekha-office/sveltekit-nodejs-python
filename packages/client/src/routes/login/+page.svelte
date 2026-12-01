@@ -29,18 +29,18 @@
   }
 </script>
 
-<div class="mx-auto flex w-full max-w-md flex-col justify-center py-4 sm:py-10">
-  <Card class="p-6 sm:p-8">
+<div class="mx-auto flex w-full max-w-md flex-col justify-center py-2 sm:py-10">
+  <Card class="p-5 sm:p-8">
     <div class="space-y-2">
-      <div class="flex items-center gap-2 text-xs font-medium text-brand">
-        <ShieldCheck size={15} aria-hidden="true" />
+      <div class="flex items-center gap-2 text-xs font-semibold text-brand">
+        <ShieldCheck size={16} aria-hidden="true" />
         <span>JWT + HttpOnly Refresh + CSRF</span>
       </div>
       <h1 class="font-display text-2xl font-bold tracking-tight text-ink">
         {mode === 'login' ? 'Sign In' : 'Create Account'}
       </h1>
       <p class="text-sm text-muted">
-        Authenticate with the Express backend to synchronize offline notes across devices.
+        Authenticate to synchronize your offline notes across devices.
       </p>
     </div>
 
@@ -52,7 +52,6 @@
           onValueChange={() => {
             authCtrl.error = null;
           }}
-          listClass="grid w-full grid-cols-2"
         />
       </div>
     {/if}
@@ -62,21 +61,21 @@
     <form class="space-y-4" onsubmit={handleSubmit}>
       {#if authCtrl.error}
         <div
-          class="flex items-start gap-2.5 rounded-lg border border-danger/25 bg-danger-soft px-3.5 py-2.5 text-sm font-medium text-danger"
+          class="flex items-start gap-2.5 rounded-xl border border-danger/25 bg-danger-soft px-4 py-3 text-sm font-medium text-danger"
           role="alert"
         >
-          <AlertCircle size={16} class="mt-0.5 shrink-0" aria-hidden="true" />
+          <AlertCircle size={18} class="mt-0.5 shrink-0" aria-hidden="true" />
           <span>{authCtrl.error}</span>
         </div>
       {/if}
 
       {#if mode === 'register'}
         <div class="space-y-1.5">
-          <label for="display-name" class="text-xs font-medium text-ink">Display Name</label>
+          <label for="display-name" class="text-sm font-medium text-ink">Display Name</label>
           <div class="relative">
             <User
-              size={15}
-              class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+              size={18}
+              class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
               aria-hidden="true"
             />
             <Input
@@ -84,7 +83,7 @@
               type="text"
               bind:value={displayName}
               placeholder="Alex Morgan"
-              class="pl-9"
+              class="pl-11"
               required
             />
           </div>
@@ -92,11 +91,11 @@
       {/if}
 
       <div class="space-y-1.5">
-        <label for="email" class="text-xs font-medium text-ink">Email</label>
+        <label for="email" class="text-sm font-medium text-ink">Email</label>
         <div class="relative">
           <Mail
-            size={15}
-            class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+            size={18}
+            class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
             aria-hidden="true"
           />
           <Input
@@ -105,18 +104,19 @@
             bind:value={email}
             placeholder="demo@example.com"
             autocomplete="username"
-            class="pl-9"
+            inputmode="email"
+            class="pl-11"
             required
           />
         </div>
       </div>
 
       <div class="space-y-1.5">
-        <label for="password" class="text-xs font-medium text-ink">Password</label>
+        <label for="password" class="text-sm font-medium text-ink">Password</label>
         <div class="relative">
           <Lock
-            size={15}
-            class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+            size={18}
+            class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
             aria-hidden="true"
           />
           <Input
@@ -125,19 +125,19 @@
             bind:value={password}
             placeholder="Enter password"
             autocomplete={mode === 'login' ? 'current-password' : 'new-password'}
-            class="pl-9 pr-10"
+            class="pl-11 pr-12"
             required
           />
           <button
             type="button"
             aria-label={showPassword ? 'Hide password' : 'Show password'}
             onclick={() => (showPassword = !showPassword)}
-            class="absolute right-2 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted transition-colors hover:bg-subtle hover:text-ink"
+            class="absolute right-1 top-1/2 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-xl text-muted transition-colors active:bg-subtle hover:bg-subtle hover:text-ink touch-manipulation"
           >
             {#if showPassword}
-              <EyeOff size={15} aria-hidden="true" />
+              <EyeOff size={18} aria-hidden="true" />
             {:else}
-              <Eye size={15} aria-hidden="true" />
+              <Eye size={18} aria-hidden="true" />
             {/if}
           </button>
         </div>

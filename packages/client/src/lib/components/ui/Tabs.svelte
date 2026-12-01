@@ -31,7 +31,7 @@
 <BitsTabs.Root bind:value {onValueChange} class={cn('w-full', className)}>
   <BitsTabs.List
     class={cn(
-      'inline-flex items-center gap-1 rounded-lg border border-line bg-subtle p-1',
+      'flex w-full items-center gap-1 overflow-x-auto rounded-2xl border border-line bg-subtle p-1',
       listClass
     )}
   >
@@ -39,15 +39,14 @@
       <BitsTabs.Trigger
         value={item.value}
         class={cn(
-          'inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 text-xs font-medium whitespace-nowrap shrink-0',
-          'text-muted transition-colors duration-150',
-          'hover:text-ink',
+          'inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3.5 text-sm font-medium whitespace-nowrap shrink-0 touch-manipulation',
+          'text-muted transition-[background-color,color,transform] duration-150 active:scale-[0.98]',
           'data-[state=active]:bg-surface data-[state=active]:text-ink data-[state=active]:shadow-xs'
         )}
       >
         <span>{item.label}</span>
         {#if item.count !== undefined}
-          <span class="font-mono text-[11px] tabular-nums text-muted">{item.count}</span>
+          <span class="font-mono text-xs tabular-nums text-muted">{item.count}</span>
         {/if}
       </BitsTabs.Trigger>
     {/each}
