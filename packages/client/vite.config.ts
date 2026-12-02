@@ -2,7 +2,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, loadEnv, type Plugin, type ProxyOptions } from 'vite';
 
@@ -208,7 +210,31 @@ export default defineConfig(({ mode }) => {
         process.env.APP_VERSION || new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19) + 'Z'
       ),
     },
-    plugins: [tailwindcss(), safeWindowFetchPlugin(), sveltekit(), pwaCacheHeadersPlugin(), pwaSpaFallbackPlugin()],
+    plugins: [
+      tailwindcss(),
+      safeWindowFetchPlugin(),
+      sveltekit({
+        preprocess: vitePreprocess(),
+        alias: {
+          $lib: 'src/lib',
+        },
+        prerender: {
+          handleUnseenRoutes: 'ignore',
+        },
+        serviceWorker: {
+          register: false,
+        },
+        adapter: adapter({
+          pages: 'build',
+          assets: 'build',
+          fallback: 'index.html',
+          precompress: false,
+          strict: false,
+        }),
+      }),
+      pwaCacheHeadersPlugin(),
+      pwaSpaFallbackPlugin(),
+    ],
     server: {
       host: '0.0.0.0',
       port: clientPort,
@@ -240,7 +266,6 @@ export default defineConfig(({ mode }) => {
     build: {
       target: 'es2022',
       cssCodeSplit: true,
-      minify: 'esbuild',
       reportCompressedSize: false,
     },
   };

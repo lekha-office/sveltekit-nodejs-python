@@ -1,7 +1,7 @@
 <script lang="ts">
   import '../app.css';
   import { onMount } from 'svelte';
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
   import {
     AlertCircle,
     CheckCircle2,
@@ -59,7 +59,7 @@
     '/login': 'Sign In',
   };
 
-  let currentTitle = $derived(routeTitles[$page.url.pathname] ?? configCtrl.config.appName);
+  let currentTitle = $derived(routeTitles[page.url.pathname] ?? configCtrl.config.appName);
 
   function isActive(href: string, pathname: string): boolean {
     if (href === '/') return pathname === '/';
@@ -94,7 +94,7 @@
       <!-- Center: Desktop Frosted Navigation Bar (Mobile uses Fixed Bottom Glass Dock) -->
       <nav class="hidden lg:flex lg:items-center lg:gap-1" aria-label="Main Navigation">
         {#each navItems as item (item.href)}
-          {@const active = isActive(item.href, $page.url.pathname)}
+          {@const active = isActive(item.href, page.url.pathname)}
           {@const NavIcon = item.icon}
           <a
             href={item.href}
@@ -209,7 +209,7 @@
 
   <!-- Main Scrollable Viewport with Smooth GPU-Composited Route Entrance -->
   <main class="mx-auto w-full max-w-6xl flex-1 px-4 pt-5 pb-24 sm:px-6 sm:pt-7 lg:px-8 lg:pb-12">
-    {#key $page.url.pathname}
+    {#key page.url.pathname}
       <div class="liquid-enter">
         {@render children()}
       </div>
@@ -223,7 +223,7 @@
   >
     <div class="grid h-16 grid-cols-4 items-center gap-1 px-2">
       {#each navItems as item (item.href)}
-        {@const active = isActive(item.href, $page.url.pathname)}
+        {@const active = isActive(item.href, page.url.pathname)}
         {@const NavIcon = item.icon}
         <a
           href={item.href}

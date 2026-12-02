@@ -1,7 +1,7 @@
 import express, { type Express } from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
-import rateLimit from 'express-rate-limit';
+import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { HealthStatus } from '@boilerplate/shared-lib';
@@ -75,7 +75,7 @@ export function createApp(config: ServerConfig, dbClient: DatabaseClient): Expre
     rateLimit({
       windowMs: config.rateLimitWindowMs,
       max: config.rateLimitMaxRequests,
-      keyGenerator: (req) => getClientIp(req),
+      keyGenerator: (req) => ipKeyGenerator(getClientIp(req)),
       standardHeaders: true,
       legacyHeaders: false,
     })
@@ -155,7 +155,7 @@ export function createApp(config: ServerConfig, dbClient: DatabaseClient): Expre
 
     const indexPath = path.join(config.clientDir, 'index.html');
     app.get(
-      '*',
+      '/{*splat}',
       asyncHandler(async (req, res, next) => {
         if (req.path.startsWith('/api')) {
           return next();
@@ -170,7 +170,7 @@ export function createApp(config: ServerConfig, dbClient: DatabaseClient): Expre
       })
     );
   } else {
-    app.get('*', (req, res, next) => {
+    app.get('/{*splat}', (req, res, next) => {
       if (req.path.startsWith('/api')) return next();
       setZeroCacheHeaders(res);
       res.status(503).json({

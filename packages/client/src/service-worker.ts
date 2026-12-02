@@ -3,7 +3,8 @@
 /// <reference lib="esnext" />
 /// <reference lib="webworker" />
 
-import { build, files, prerendered, version } from '$service-worker';
+import { assets, immutable, prerendered } from '$app/manifest';
+import { version } from '$app/env';
 import { runWithConcurrency } from '@boilerplate/shared-lib';
 
 const sw = self as unknown as ServiceWorkerGlobalScope;
@@ -39,7 +40,7 @@ function isViteDevRequest(url: URL): boolean {
 }
 
 const PRECACHE_URLS = Array.from(
-  new Set([...build, ...files, ...prerendered, '/', '/manifest.webmanifest'])
+  new Set([...immutable, ...assets, ...prerendered, '/', '/manifest.webmanifest'])
 ).filter((u) => !isApiOrProbePath(u));
 
 sw.addEventListener('install', (event: ExtendableEvent) => {

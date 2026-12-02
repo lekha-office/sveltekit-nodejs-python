@@ -10,7 +10,7 @@
     "packages/client"
   ],
   "scripts": {
-    "dev": "npm run build:shared && concurrently -n server,client -c blue,green --kill-others-on-fail \"SERVER_PORT=${SERVER_PORT:-5181} npm run dev:server\" \"npm run dev:client\"",
+    "dev": "npm run build:shared && concurrently -n server,client -c blue,green --kill-others-on-fail \"SERVER_PORT=${SERVER_PORT:-5181} npm run dev:server\" \"SERVER_PORT=${SERVER_PORT:-5181} node scripts/wait-for-server.mjs && npm run dev:client\"",
     "dev:orchestrator": "node scripts/dev.mjs",
     "dev:all": "ENABLE_PYTHON_SERVICE=true node scripts/dev.mjs",
     "dev:shared": "npm run dev --workspace=packages/shared-lib",
@@ -37,9 +37,12 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.50.1",
-    "concurrently": "^9.1.2",
+    "concurrently": "^10.0.7",
     "sharp": "^0.35.6",
-    "typescript": "^5.7.3",
-    "vitest": "^3.0.0"
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "runed": "^0.38.0"
   }
 }

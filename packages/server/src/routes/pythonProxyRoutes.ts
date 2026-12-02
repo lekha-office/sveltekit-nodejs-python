@@ -16,7 +16,7 @@ export function createPythonProxyRouter(config: ServerConfig): Router {
   const client = new PythonServiceClient(config);
 
   router.all(
-    '*',
+    '/{*splat}',
     asyncHandler(async (req: Request, res: Response) => {
       setZeroCacheHeaders(res);
 
