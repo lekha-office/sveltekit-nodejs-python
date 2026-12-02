@@ -14,7 +14,7 @@
     Trash2,
   } from '@lucide/svelte';
   import { Button, Card, Separator, Sheet, Switch, cn } from '$lib/components/ui/index.js';
-  import { THEME_STYLE_OPTIONS, themeCtrl } from '$lib/controllers/ThemeCtrl.svelte.js';
+  import { THEME_STYLE_OPTIONS, themeCtrl, type ThemeStyle } from '$lib/controllers/ThemeCtrl.svelte.js';
   import { authCtrl } from '$lib/controllers/AuthCtrl.svelte.js';
   import { configCtrl } from '$lib/controllers/ConfigCtrl.svelte.js';
   import { notesCtrl } from '$lib/controllers/NotesCtrl.svelte.js';
@@ -24,6 +24,13 @@
   let cleared = $state(false);
   let confirmClearOpen = $state(false);
   let themeDialogOpen = $state(false);
+
+  const SWATCH_CLASS: Record<ThemeStyle, string> = {
+    'glass-3d': 'theme-swatch-3d',
+    'glass-flat': 'theme-swatch-flat',
+    'glass-135-3d': 'theme-swatch-135-3d',
+    'glass-135-flat': 'theme-swatch-135-flat',
+  };
 
   async function exportNotes() {
     const notes = await clientDb.notes.toArray();
@@ -114,10 +121,7 @@
                 aria-hidden="true"
               >
                 <span
-                  class={cn(
-                    'block h-full w-full rounded-lg',
-                    option.id === 'glass-3d' ? 'theme-swatch-3d' : 'theme-swatch-flat'
-                  )}
+                  class={cn('block h-full w-full rounded-lg', SWATCH_CLASS[option.id])}
                 ></span>
               </span>
               <div class="min-w-0">
@@ -348,7 +352,7 @@
                 <div
                   class={cn(
                     'flex h-full w-full flex-col justify-center gap-1 rounded-lg px-2',
-                    option.id === 'glass-3d' ? 'theme-swatch-3d' : 'theme-swatch-flat'
+                    SWATCH_CLASS[option.id]
                   )}
                 >
                   <span class="h-1.5 w-6 rounded-full bg-brand/85"></span>

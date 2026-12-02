@@ -1,5 +1,5 @@
 export type ThemeMode = 'light' | 'dark';
-export type ThemeStyle = 'glass-3d' | 'glass-flat';
+export type ThemeStyle = 'glass-3d' | 'glass-flat' | 'glass-135-3d' | 'glass-135-flat';
 
 export interface ThemeStyleOption {
   id: ThemeStyle;
@@ -13,13 +13,25 @@ export const THEME_STYLE_OPTIONS: readonly ThemeStyleOption[] = [
     id: 'glass-3d',
     label: 'Glassmorphism 3D',
     shortLabel: 'Glass 3D',
-    description: 'Deep 3D specular rim highlights and layered elevation',
+    description: 'Top-down 3D specular rim highlights and layered depth',
   },
   {
     id: 'glass-flat',
     label: 'Glassmorphism',
     shortLabel: 'Glassmorphism',
-    description: 'Flatter frosted glass with half highlight and shadow depth',
+    description: 'Top-down flatter frosted plane with half highlight and shadow',
+  },
+  {
+    id: 'glass-135-3d',
+    label: 'Glassmorphism 135Deg 3D',
+    shortLabel: '135Deg 3D',
+    description: '135° diagonal 3D specular rim highlights and directional depth',
+  },
+  {
+    id: 'glass-135-flat',
+    label: 'Glassmorphism 135Deg',
+    shortLabel: '135Deg',
+    description: '135° diagonal flatter frosted plane with half highlight and shadow',
   },
 ] as const;
 
@@ -44,7 +56,14 @@ function detectInitialThemeStyle(): ThemeStyle {
   if (typeof window === 'undefined') return 'glass-3d';
   try {
     const saved = localStorage.getItem(THEME_STYLE_STORAGE_KEY);
-    if (saved === 'glass-3d' || saved === 'glass-flat') return saved;
+    if (
+      saved === 'glass-3d' ||
+      saved === 'glass-flat' ||
+      saved === 'glass-135-3d' ||
+      saved === 'glass-135-flat'
+    ) {
+      return saved;
+    }
   } catch {
     // Ignore storage access errors in restricted contexts
   }

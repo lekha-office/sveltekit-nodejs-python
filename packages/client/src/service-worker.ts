@@ -40,7 +40,13 @@ function isViteDevRequest(url: URL): boolean {
 }
 
 const PRECACHE_URLS = Array.from(
-  new Set([...immutable, ...assets, ...prerendered, '/', '/manifest.webmanifest'])
+  new Set([
+    ...[...immutable, ...assets, ...prerendered].map((entry) =>
+      entry.path.startsWith('/') ? entry.path : `/${entry.path}`
+    ),
+    '/',
+    '/manifest.webmanifest',
+  ])
 ).filter((u) => !isApiOrProbePath(u));
 
 sw.addEventListener('install', (event: ExtendableEvent) => {

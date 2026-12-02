@@ -28,7 +28,12 @@
               window.matchMedia('(prefers-color-scheme: dark)').matches);
           var theme = dark ? 'dark' : 'light';
           var savedStyle = localStorage.getItem('bp_theme_style');
-          var style = savedStyle === 'glass-flat' ? 'glass-flat' : 'glass-3d';
+          var style =
+            savedStyle === 'glass-flat' ||
+            savedStyle === 'glass-135-3d' ||
+            savedStyle === 'glass-135-flat'
+              ? savedStyle
+              : 'glass-3d';
           document.documentElement.setAttribute('data-theme', theme);
           document.documentElement.setAttribute('data-theme-style', style);
           document.documentElement.classList.toggle('dark', dark);

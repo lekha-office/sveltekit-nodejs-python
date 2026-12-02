@@ -113,12 +113,76 @@
   --glass-brand-elevation: 0 5px 12px -5px rgba(255, 100, 50, 0.24);
 }
 
-/* Theme Swatch Preview Tokens (lets users visually compare Glassmorphism 3D vs Glassmorphism side-by-side) */
+/* 135Deg 3D Glassmorphism Theme Overrides (Light — diagonal top-left -> bottom-right highlight & shadow) */
+:root[data-theme-style='glass-135-3d'] {
+  --glass-9p-card: url('/themes/glassmorphism-135-3d/glass-card-light.webp');
+  --glass-9p-card-hover: url('/themes/glassmorphism-135-3d/glass-card-hover-light.webp');
+  --glass-9p-control: url('/themes/glassmorphism-135-3d/glass-control-light.webp');
+  --glass-9p-bar: url('/themes/glassmorphism-135-3d/glass-bar-light.webp');
+  --glass-9p-sheet: url('/themes/glassmorphism-135-3d/glass-sheet-light.webp');
+  --glass-9p-well: url('/themes/glassmorphism-135-3d/glass-well-light.webp');
+  --glass-9p-brand: url('/themes/glassmorphism-135-3d/glass-brand-light.webp');
+  --glass-elevation: 7px 7px 28px -14px rgba(15, 23, 42, 0.16);
+  --glass-bar-elevation: 4px 5px 20px -12px rgba(15, 23, 42, 0.16);
+  --glass-brand-elevation: 6px 6px 22px -10px rgba(255, 62, 0, 0.45);
+}
+
+/* 135Deg 3D Glassmorphism Theme Overrides (Dark — diagonal top-left -> bottom-right highlight & shadow) */
+:root.dark[data-theme-style='glass-135-3d'],
+[data-theme='dark'][data-theme-style='glass-135-3d'],
+:root[data-theme='dark'][data-theme-style='glass-135-3d'] {
+  --glass-9p-card: url('/themes/glassmorphism-135-3d/glass-card-dark.webp');
+  --glass-9p-card-hover: url('/themes/glassmorphism-135-3d/glass-card-hover-dark.webp');
+  --glass-9p-control: url('/themes/glassmorphism-135-3d/glass-control-dark.webp');
+  --glass-9p-bar: url('/themes/glassmorphism-135-3d/glass-bar-dark.webp');
+  --glass-9p-sheet: url('/themes/glassmorphism-135-3d/glass-sheet-dark.webp');
+  --glass-9p-well: url('/themes/glassmorphism-135-3d/glass-well-dark.webp');
+  --glass-9p-brand: url('/themes/glassmorphism-135-3d/glass-brand-dark.webp');
+  --glass-elevation: 8px 9px 32px -14px rgba(4, 6, 12, 0.5);
+  --glass-bar-elevation: 5px 6px 24px -12px rgba(4, 6, 12, 0.45);
+  --glass-brand-elevation: 7px 7px 24px -10px rgba(255, 100, 50, 0.48);
+}
+
+/* 135Deg Flatter Glassmorphism Theme Overrides (Light — diagonal half highlight & shadow depth/spread) */
+:root[data-theme-style='glass-135-flat'] {
+  --glass-9p-card: url('/themes/glassmorphism-135/glass-card-light.webp');
+  --glass-9p-card-hover: url('/themes/glassmorphism-135/glass-card-hover-light.webp');
+  --glass-9p-control: url('/themes/glassmorphism-135/glass-control-light.webp');
+  --glass-9p-bar: url('/themes/glassmorphism-135/glass-bar-light.webp');
+  --glass-9p-sheet: url('/themes/glassmorphism-135/glass-sheet-light.webp');
+  --glass-9p-well: url('/themes/glassmorphism-135/glass-well-light.webp');
+  --glass-9p-brand: url('/themes/glassmorphism-135/glass-brand-light.webp');
+  --glass-elevation: 4px 4px 14px -7px rgba(15, 23, 42, 0.08);
+  --glass-bar-elevation: 2px 3px 10px -6px rgba(15, 23, 42, 0.08);
+  --glass-brand-elevation: 3px 3px 11px -5px rgba(255, 62, 0, 0.23);
+}
+
+/* 135Deg Flatter Glassmorphism Theme Overrides (Dark — diagonal half highlight & shadow depth/spread) */
+:root.dark[data-theme-style='glass-135-flat'],
+[data-theme='dark'][data-theme-style='glass-135-flat'],
+:root[data-theme='dark'][data-theme-style='glass-135-flat'] {
+  --glass-9p-card: url('/themes/glassmorphism-135/glass-card-dark.webp');
+  --glass-9p-card-hover: url('/themes/glassmorphism-135/glass-card-hover-dark.webp');
+  --glass-9p-control: url('/themes/glassmorphism-135/glass-control-dark.webp');
+  --glass-9p-bar: url('/themes/glassmorphism-135/glass-bar-dark.webp');
+  --glass-9p-sheet: url('/themes/glassmorphism-135/glass-sheet-dark.webp');
+  --glass-9p-well: url('/themes/glassmorphism-135/glass-well-dark.webp');
+  --glass-9p-brand: url('/themes/glassmorphism-135/glass-brand-dark.webp');
+  --glass-elevation: 4px 5px 16px -7px rgba(4, 6, 12, 0.25);
+  --glass-bar-elevation: 3px 3px 12px -6px rgba(4, 6, 12, 0.23);
+  --glass-brand-elevation: 4px 4px 12px -5px rgba(255, 100, 50, 0.24);
+}
+
+/* Theme Swatch Preview Tokens (lets users visually compare all 4 glass themes side-by-side) */
 :root {
   --swatch-3d-card: url('/themes/liquid-glass/glass-card-light.webp');
   --swatch-3d-shadow: 0 10px 28px -14px rgba(15, 23, 42, 0.16);
   --swatch-flat-card: url('/themes/glassmorphism/glass-card-light.webp');
   --swatch-flat-shadow: 0 5px 14px -7px rgba(15, 23, 42, 0.08);
+  --swatch-135-3d-card: url('/themes/glassmorphism-135-3d/glass-card-light.webp');
+  --swatch-135-3d-shadow: 7px 7px 28px -14px rgba(15, 23, 42, 0.16);
+  --swatch-135-flat-card: url('/themes/glassmorphism-135/glass-card-light.webp');
+  --swatch-135-flat-shadow: 4px 4px 14px -7px rgba(15, 23, 42, 0.08);
 }
 
 :root.dark,
@@ -128,6 +192,10 @@
   --swatch-3d-shadow: 0 12px 32px -14px rgba(4, 6, 12, 0.5);
   --swatch-flat-card: url('/themes/glassmorphism/glass-card-dark.webp');
   --swatch-flat-shadow: 0 6px 16px -7px rgba(4, 6, 12, 0.25);
+  --swatch-135-3d-card: url('/themes/glassmorphism-135-3d/glass-card-dark.webp');
+  --swatch-135-3d-shadow: 8px 9px 32px -14px rgba(4, 6, 12, 0.5);
+  --swatch-135-flat-card: url('/themes/glassmorphism-135/glass-card-dark.webp');
+  --swatch-135-flat-shadow: 4px 5px 16px -7px rgba(4, 6, 12, 0.25);
 }
 
 @theme inline {
@@ -305,6 +373,30 @@
   border-image-width: 24px;
   border-image-repeat: stretch;
   box-shadow: var(--swatch-flat-shadow);
+}
+
+@utility theme-swatch-135-3d {
+  background-color: transparent;
+  border-style: solid;
+  border-width: 1px;
+  border-color: transparent;
+  border-image-source: var(--swatch-135-3d-card);
+  border-image-slice: 56 fill;
+  border-image-width: 24px;
+  border-image-repeat: stretch;
+  box-shadow: var(--swatch-135-3d-shadow);
+}
+
+@utility theme-swatch-135-flat {
+  background-color: transparent;
+  border-style: solid;
+  border-width: 1px;
+  border-color: transparent;
+  border-image-source: var(--swatch-135-flat-card);
+  border-image-slice: 56 fill;
+  border-image-width: 24px;
+  border-image-repeat: stretch;
+  box-shadow: var(--swatch-135-flat-shadow);
 }
 
 @utility liquid-enter {

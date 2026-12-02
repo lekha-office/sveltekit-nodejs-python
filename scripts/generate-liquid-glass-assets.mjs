@@ -6,11 +6,12 @@
  * 1. High-resolution (1600x900), Bayer-dithered ambient backdrop WebPs for
  *    Light and Dark (+10% lighter slate) color modes using lossless exact-RGB
  *    VP8L encoding (zero YUV 4:2:0 chroma blotching, zero 8-bit gradient banding).
- * 2. Two selectable 2x HiDPI lossless WebP 9-patch surface sets (`card`,
+ * 2. Four selectable 2x HiDPI lossless WebP 9-patch surface sets (`card`,
  *    `card-hover`, `control`, `bar`, `sheet`, `well`, `brand`) for Light & Dark:
- *    - `themes/liquid-glass/` ("Glassmorphism 3D"): full 3D specular rim & bevel depth.
- *    - `themes/glassmorphism/` ("Glassmorphism"): flatter frosted plane with half
- *      the highlight spread/depth and half the shadow spread/depth.
+ *    - `themes/liquid-glass/` ("Glassmorphism 3D"): classic top-down 3D depth.
+ *    - `themes/glassmorphism/` ("Glassmorphism"): classic top-down half depth.
+ *    - `themes/glassmorphism-135-3d/` ("Glassmorphism 135Deg 3D"): 135deg diagonal 3D depth.
+ *    - `themes/glassmorphism-135/` ("Glassmorphism 135Deg"): 135deg diagonal half depth.
  *
  * Run via: npm run generate:glass-assets
  */
@@ -22,17 +23,21 @@ import sharp from 'sharp';
 const OUTPUT_ROOT = path.resolve('packages/client/static/themes');
 const LIQUID_GLASS_DIR = path.join(OUTPUT_ROOT, 'liquid-glass');
 const GLASSMORPHISM_DIR = path.join(OUTPUT_ROOT, 'glassmorphism');
+const GLASSMORPHISM_135_3D_DIR = path.join(OUTPUT_ROOT, 'glassmorphism-135-3d');
+const GLASSMORPHISM_135_FLAT_DIR = path.join(OUTPUT_ROOT, 'glassmorphism-135');
 
 /**
  * Theme shading profiles controlling baked 9-patch highlight & shadow geometry.
- * `glass-3d` uses 1.0x multipliers to preserve the existing Glassmorphism 3D
- * WebP sprites unchanged; `glass-flat` halves highlight & shadow spread/depth.
+ * `glass-3d` and `glass-flat` preserve top-down shading unchanged;
+ * `glass-135-3d` and `glass-135-flat` shift highlight/shadow lighting to 135deg
+ * (top-left light source illuminating top + left rims and shading bottom + right bevels).
  */
 const THEME_PROFILES = [
   {
     id: 'glass-3d',
     dir: LIQUID_GLASS_DIR,
     relDir: 'liquid-glass',
+    angleMode: 'top-down',
     highlightSpreadScale: 1.0,
     highlightDepthScale: 1.0,
     shadowSpreadScale: 1.0,
@@ -43,6 +48,29 @@ const THEME_PROFILES = [
     id: 'glass-flat',
     dir: GLASSMORPHISM_DIR,
     relDir: 'glassmorphism',
+    angleMode: 'top-down',
+    highlightSpreadScale: 0.5,
+    highlightDepthScale: 0.5,
+    shadowSpreadScale: 0.5,
+    shadowDepthScale: 0.5,
+    fillGradientScale: 0.5,
+  },
+  {
+    id: 'glass-135-3d',
+    dir: GLASSMORPHISM_135_3D_DIR,
+    relDir: 'glassmorphism-135-3d',
+    angleMode: '135deg',
+    highlightSpreadScale: 1.0,
+    highlightDepthScale: 1.0,
+    shadowSpreadScale: 1.0,
+    shadowDepthScale: 1.0,
+    fillGradientScale: 1.0,
+  },
+  {
+    id: 'glass-135-flat',
+    dir: GLASSMORPHISM_135_FLAT_DIR,
+    relDir: 'glassmorphism-135',
+    angleMode: '135deg',
     highlightSpreadScale: 0.5,
     highlightDepthScale: 0.5,
     shadowSpreadScale: 0.5,
@@ -133,6 +161,11 @@ function sdRoundedBox(px, py, halfW, halfH, r) {
   return outside + inside - r;
 }
 
+/** SDF helper handling both rounded boxes (`radius > 0`) and full-bleed rectangles (`radius === 0`). */
+function sdShape(px, py, halfW, halfH, r) {
+  return r > 0 ? sdRoundedBox(px, py, halfW, halfH, r) : Math.max(Math.abs(px) - halfW, Math.abs(py) - halfH);
+}
+
 /**
  * Generate a 1600x900 ambient backdrop using 64-bit float Gaussian light fields
  * and 8x8 ordered Bayer spatial dithering, encoded with lossless exact-RGB WebP
@@ -195,21 +228,21 @@ async function generateAmbientBackdrop(name, spec, outDir, relDir) {
 
 /**
  * Generate a 2x HiDPI lossless WebP 9-patch surface sprite using exact SDF
- * geometry and a configurable shading profile (`glass-3d` vs flatter `glass-flat`).
- * Horizontal middle region is strictly horizontally invariant so
- * `border-image-repeat: stretch` produces zero streaks or distortion.
+ * geometry and a configurable shading profile (`top-down` vs `135deg`, and 3D vs flat).
  */
 async function generateNinePatchSprite(name, spec, profile) {
   const { width, height, radius, mode } = spec;
   const {
+    angleMode,
     highlightSpreadScale: hs,
     highlightDepthScale: hd,
     shadowSpreadScale: ss,
     shadowDepthScale: sd,
     fillGradientScale: fg,
   } = profile;
+  const is135 = angleMode === '135deg';
 
-  // Flatten vertical fill gradient proportionally to fillGradientScale while
+  // Flatten vertical/diagonal fill gradient proportionally to fillGradientScale while
   // keeping the exact same average glass luminance & alpha.
   const midFill = [
     (spec.fillTop[0] + spec.fillBottom[0]) * 0.5,
@@ -263,10 +296,8 @@ async function generateNinePatchSprite(name, spec, profile) {
 
     for (let x = 0; x < width; x++) {
       const px = x + 0.5 - halfW;
-      const dist =
-        radius > 0
-          ? sdRoundedBox(px, py, halfW, halfH, radius)
-          : Math.max(Math.abs(px) - halfW, Math.abs(py) - halfH);
+      const nx = x / (width - 1);
+      const dist = sdShape(px, py, halfW, halfH, radius);
 
       // Anti-aliased shape coverage (1 inside, 0 outside)
       const coverage = clamp(0.5 - dist, 0, 1);
@@ -280,8 +311,11 @@ async function generateNinePatchSprite(name, spec, profile) {
         continue;
       }
 
-      // Compute base glass fill (vertical gradient + optional upper glossy band)
-      const gradT = smoothstep(0, 1, ny);
+      // 135deg uses diagonal top-left -> bottom-right field; classic uses top -> bottom
+      const axisT = is135 ? (nx + ny) * 0.5 : ny;
+
+      // Compute base glass fill
+      const gradT = smoothstep(0, 1, axisT);
       const baseR = lerp(fillTop[0], fillBottom[0], gradT);
       const baseG = lerp(fillTop[1], fillBottom[1], gradT);
       const baseB = lerp(fillTop[2], fillBottom[2], gradT);
@@ -289,9 +323,23 @@ async function generateNinePatchSprite(name, spec, profile) {
 
       const pixel = { r: baseR, g: baseG, b: baseB, a: baseA };
 
-      // Subtle upper refractive glass sheen (1D vertical so 9-patch stretch is clean)
+      // Compute perimeter outward normal for physical 135deg lighting when needed
+      let lightDot = 0;
+      if (is135) {
+        const eps = 0.5;
+        const gx = sdShape(px + eps, py, halfW, halfH, radius) - sdShape(px - eps, py, halfW, halfH, radius);
+        const gy = sdShape(px, py + eps, halfW, halfH, radius) - sdShape(px, py - eps, halfW, halfH, radius);
+        const gLen = Math.hypot(gx, gy) || 1;
+        // Dot with light source located at top-left (-1/sqrt2, -1/sqrt2)
+        lightDot = -((gx + gy) / gLen) * Math.SQRT1_2;
+      }
+
+      // Upper / Top-Left refractive glass sheen
       if (spec.sheenAlpha > 0) {
-        const sheenMask = Math.pow(1 - smoothstep(0, sheenSpread, ny), 1.8);
+        const sheenMask = Math.pow(
+          1 - smoothstep(0, is135 ? Math.min(0.95, sheenSpread * 1.45) : sheenSpread, axisT),
+          1.8
+        );
         compositeOver(
           pixel,
           spec.sheenRgb[0],
@@ -305,50 +353,119 @@ async function generateNinePatchSprite(name, spec, profile) {
       const innerDist = -dist;
 
       if (mode === 'well') {
-        // Recessed optical glass well: soft inner top shadow + crisp bottom catch-light
-        const topDepth = clamp(1 - y / wellTopSpread, 0, 1);
-        const topShadow = topDepth * topDepth * spec.innerShadowAlpha * sd;
-        compositeOver(
-          pixel,
-          spec.innerShadowRgb[0],
-          spec.innerShadowRgb[1],
-          spec.innerShadowRgb[2],
-          topShadow
-        );
+        if (is135) {
+          // Recessed 135deg optical well: inset shadow along top & left walls, catch-light on bottom & right lips
+          const litFactor = smoothstep(-0.1, 0.85, lightDot);
+          const insetDepth = clamp(1 - innerDist / wellTopSpread, 0, 1);
+          const topLeftShadow = insetDepth * insetDepth * litFactor * spec.innerShadowAlpha * sd;
+          compositeOver(
+            pixel,
+            spec.innerShadowRgb[0],
+            spec.innerShadowRgb[1],
+            spec.innerShadowRgb[2],
+            topLeftShadow
+          );
 
-        // Subtle side inner inset shading near left/right walls
-        const sideWall = smoothstep(wellSideSpread, 0, innerDist) * 0.35 * spec.innerShadowAlpha * sd;
-        compositeOver(
-          pixel,
-          spec.innerShadowRgb[0],
-          spec.innerShadowRgb[1],
-          spec.innerShadowRgb[2],
-          sideWall
-        );
+          const ambientWall =
+            smoothstep(wellSideSpread, 0, innerDist) *
+            0.25 *
+            (1 - smoothstep(0.45, 0.95, axisT)) *
+            spec.innerShadowAlpha *
+            sd;
+          compositeOver(
+            pixel,
+            spec.innerShadowRgb[0],
+            spec.innerShadowRgb[1],
+            spec.innerShadowRgb[2],
+            ambientWall
+          );
 
-        // Delicate bottom inner catch-light lip
-        const bottomLipMask =
-          smoothstep(lipBandStart, 1.5, innerDist) * smoothstep(lipVertStart, 0.96, ny);
+          const shadowFactor = smoothstep(-0.05, 0.85, -lightDot);
+          const bottomRightLipMask =
+            smoothstep(lipBandStart, 1.5, innerDist) *
+            shadowFactor *
+            smoothstep(lipVertStart * 0.65, 0.95, axisT);
+          compositeOver(
+            pixel,
+            spec.specularRgb[0],
+            spec.specularRgb[1],
+            spec.specularRgb[2],
+            bottomRightLipMask * spec.specularAlpha * hd
+          );
+        } else {
+          // Recessed top-down optical glass well: soft inner top shadow + bottom catch-light
+          const topDepth = clamp(1 - y / wellTopSpread, 0, 1);
+          const topShadow = topDepth * topDepth * spec.innerShadowAlpha * sd;
+          compositeOver(
+            pixel,
+            spec.innerShadowRgb[0],
+            spec.innerShadowRgb[1],
+            spec.innerShadowRgb[2],
+            topShadow
+          );
+
+          const sideWall = smoothstep(wellSideSpread, 0, innerDist) * 0.35 * spec.innerShadowAlpha * sd;
+          compositeOver(
+            pixel,
+            spec.innerShadowRgb[0],
+            spec.innerShadowRgb[1],
+            spec.innerShadowRgb[2],
+            sideWall
+          );
+
+          const bottomLipMask =
+            smoothstep(lipBandStart, 1.5, innerDist) * smoothstep(lipVertStart, 0.96, ny);
+          compositeOver(
+            pixel,
+            spec.specularRgb[0],
+            spec.specularRgb[1],
+            spec.specularRgb[2],
+            bottomLipMask * spec.specularAlpha * hd
+          );
+        }
+      } else if (is135) {
+        // Elevated 135deg Glass: bright top-left specular rim (top + left shoulders),
+        // fading smoothly along diagonal toward shadowed bottom-right bevel (bottom + right).
+        const litWeight =
+          smoothstep(-0.05, 0.82, lightDot) *
+          (1 - smoothstep(0.0, Math.min(0.98, topSpecSpread * 1.55), axisT));
+        const rimBand =
+          smoothstep(0.8, rimOuter1, innerDist) * (1 - smoothstep(rimInner0, rimInner1, innerDist));
+        const rimAlpha = rimBand * litWeight * spec.specularAlpha * hd;
+        compositeOver(pixel, spec.specularRgb[0], spec.specularRgb[1], spec.specularRgb[2], rimAlpha);
+
+        // Soft secondary top-left inner bevel halo just inside the specular rim
+        const softLitGlow =
+          (1 - smoothstep(1.5, topGlowEnd, innerDist)) *
+          smoothstep(0.0, 0.85, lightDot) *
+          (1 - smoothstep(0.0, Math.min(0.95, 0.65 * hs + 0.12), axisT)) *
+          spec.topGlowAlpha *
+          hd;
+        compositeOver(pixel, spec.specularRgb[0], spec.specularRgb[1], spec.specularRgb[2], softLitGlow);
+
+        // Lower-right inner bevel shade for physical glass thickness at 135deg
+        const shadeWeight =
+          smoothstep(-0.05, 0.82, -lightDot) * smoothstep(Math.max(0.2, bottomStart * 0.68), 0.95, axisT);
+        const bottomBand =
+          smoothstep(0.8, bOuter1, innerDist) * (1 - smoothstep(bInner0, bInner1, innerDist));
         compositeOver(
           pixel,
-          spec.specularRgb[0],
-          spec.specularRgb[1],
-          spec.specularRgb[2],
-          bottomLipMask * spec.specularAlpha * hd
+          spec.bevelBottomRgb[0],
+          spec.bevelBottomRgb[1],
+          spec.bevelBottomRgb[2],
+          bottomBand * shadeWeight * spec.bevelBottomAlpha * sd
         );
       } else {
-        // Elevated Glass: curved top specular rim + bottom bevel scaled by theme profile
+        // Elevated Classic Top-Down Glass: curved top specular rim + bottom bevel
         const topWeight = 1 - smoothstep(0.0, topSpecSpread, ny);
         const rimBand =
           smoothstep(0.8, rimOuter1, innerDist) * (1 - smoothstep(rimInner0, rimInner1, innerDist));
         const rimAlpha = rimBand * topWeight * spec.specularAlpha * hd;
         compositeOver(pixel, spec.specularRgb[0], spec.specularRgb[1], spec.specularRgb[2], rimAlpha);
 
-        // Soft secondary top bevel halo just inside the specular rim
         const softTopGlow = (1 - smoothstep(1.5, topGlowEnd, y)) * spec.topGlowAlpha * hd;
         compositeOver(pixel, spec.specularRgb[0], spec.specularRgb[1], spec.specularRgb[2], softTopGlow);
 
-        // Lower inner bevel shade for physical glass thickness
         const bottomWeight = smoothstep(bottomStart, 0.96, ny);
         const bottomBand =
           smoothstep(0.8, bOuter1, innerDist) * (1 - smoothstep(bInner0, bInner1, innerDist));
@@ -364,9 +481,15 @@ async function generateNinePatchSprite(name, spec, profile) {
       // Crisp 2px (1 CSS px at 2x) perimeter hairline border
       if (spec.borderAlpha > 0) {
         const borderBand = 1 - smoothstep(1.2, 2.4, innerDist);
-        // Brighten the top border edge for optical refraction
         const topBoost =
-          mode === 'well' ? 0 : (1 - smoothstep(0.0, borderTopSpread, ny)) * spec.borderTopBoost * hd;
+          mode === 'well'
+            ? 0
+            : is135
+              ? smoothstep(-0.05, 0.85, lightDot) *
+                (1 - smoothstep(0.0, Math.min(0.9, borderTopSpread * 2.1), axisT)) *
+                spec.borderTopBoost *
+                hd
+              : (1 - smoothstep(0.0, borderTopSpread, ny)) * spec.borderTopBoost * hd;
         const bR = lerp(spec.borderRgb[0], 255, topBoost);
         const bG = lerp(spec.borderRgb[1], 255, topBoost);
         const bB = lerp(spec.borderRgb[2], 255, topBoost);
@@ -687,8 +810,9 @@ const NINE_PATCH_SPECS = {
 };
 
 async function main() {
-  await fs.mkdir(LIQUID_GLASS_DIR, { recursive: true });
-  await fs.mkdir(GLASSMORPHISM_DIR, { recursive: true });
+  for (const profile of THEME_PROFILES) {
+    await fs.mkdir(profile.dir, { recursive: true });
+  }
   const results = [];
 
   for (const [name, spec] of Object.entries(AMBIENT_SPECS)) {

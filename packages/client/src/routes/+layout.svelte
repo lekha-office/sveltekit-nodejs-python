@@ -288,14 +288,14 @@
             data-testid={`sheet-theme-style-${option.id}`}
             onclick={() => themeCtrl.setStyle(option.id)}
             class={cn(
-              'flex min-h-[44px] cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold touch-manipulation',
+              'flex min-h-[48px] cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold leading-tight touch-manipulation',
               'transition-transform duration-150 active:scale-[0.98]',
               selected
                 ? 'liquid-glass-control ring-2 ring-brand/70 text-ink'
                 : 'bg-subtle/40 text-muted hover:text-ink'
             )}
           >
-            <span class="truncate">{option.label}</span>
+            <span class="line-clamp-2">{option.label}</span>
             {#if selected}
               <CheckCircle2 size={15} class="shrink-0 text-brand" aria-hidden="true" />
             {/if}
