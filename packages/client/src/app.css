@@ -83,6 +83,53 @@
   color-scheme: dark;
 }
 
+/* Flatter Glassmorphism Theme Overrides (Light — half highlight & shadow depth/spread) */
+:root[data-theme-style='glass-flat'] {
+  --glass-9p-card: url('/themes/glassmorphism/glass-card-light.webp');
+  --glass-9p-card-hover: url('/themes/glassmorphism/glass-card-hover-light.webp');
+  --glass-9p-control: url('/themes/glassmorphism/glass-control-light.webp');
+  --glass-9p-bar: url('/themes/glassmorphism/glass-bar-light.webp');
+  --glass-9p-sheet: url('/themes/glassmorphism/glass-sheet-light.webp');
+  --glass-9p-well: url('/themes/glassmorphism/glass-well-light.webp');
+  --glass-9p-brand: url('/themes/glassmorphism/glass-brand-light.webp');
+  --glass-elevation: 0 5px 14px -7px rgba(15, 23, 42, 0.08);
+  --glass-bar-elevation: 0 3px 10px -6px rgba(15, 23, 42, 0.08);
+  --glass-brand-elevation: 0 4px 11px -5px rgba(255, 62, 0, 0.23);
+}
+
+/* Flatter Glassmorphism Theme Overrides (Dark — half highlight & shadow depth/spread) */
+:root.dark[data-theme-style='glass-flat'],
+[data-theme='dark'][data-theme-style='glass-flat'],
+:root[data-theme='dark'][data-theme-style='glass-flat'] {
+  --glass-9p-card: url('/themes/glassmorphism/glass-card-dark.webp');
+  --glass-9p-card-hover: url('/themes/glassmorphism/glass-card-hover-dark.webp');
+  --glass-9p-control: url('/themes/glassmorphism/glass-control-dark.webp');
+  --glass-9p-bar: url('/themes/glassmorphism/glass-bar-dark.webp');
+  --glass-9p-sheet: url('/themes/glassmorphism/glass-sheet-dark.webp');
+  --glass-9p-well: url('/themes/glassmorphism/glass-well-dark.webp');
+  --glass-9p-brand: url('/themes/glassmorphism/glass-brand-dark.webp');
+  --glass-elevation: 0 6px 16px -7px rgba(4, 6, 12, 0.25);
+  --glass-bar-elevation: 0 4px 12px -6px rgba(4, 6, 12, 0.23);
+  --glass-brand-elevation: 0 5px 12px -5px rgba(255, 100, 50, 0.24);
+}
+
+/* Theme Swatch Preview Tokens (lets users visually compare Glassmorphism 3D vs Glassmorphism side-by-side) */
+:root {
+  --swatch-3d-card: url('/themes/liquid-glass/glass-card-light.webp');
+  --swatch-3d-shadow: 0 10px 28px -14px rgba(15, 23, 42, 0.16);
+  --swatch-flat-card: url('/themes/glassmorphism/glass-card-light.webp');
+  --swatch-flat-shadow: 0 5px 14px -7px rgba(15, 23, 42, 0.08);
+}
+
+:root.dark,
+[data-theme='dark'],
+:root[data-theme='dark'] {
+  --swatch-3d-card: url('/themes/liquid-glass/glass-card-dark.webp');
+  --swatch-3d-shadow: 0 12px 32px -14px rgba(4, 6, 12, 0.5);
+  --swatch-flat-card: url('/themes/glassmorphism/glass-card-dark.webp');
+  --swatch-flat-shadow: 0 6px 16px -7px rgba(4, 6, 12, 0.25);
+}
+
 @theme inline {
   --color-canvas: var(--bg-primary);
   --color-surface: var(--bg-surface);
@@ -234,6 +281,30 @@
   &:active {
     transform: scale(0.985);
   }
+}
+
+@utility theme-swatch-3d {
+  background-color: transparent;
+  border-style: solid;
+  border-width: 1px;
+  border-color: transparent;
+  border-image-source: var(--swatch-3d-card);
+  border-image-slice: 56 fill;
+  border-image-width: 24px;
+  border-image-repeat: stretch;
+  box-shadow: var(--swatch-3d-shadow);
+}
+
+@utility theme-swatch-flat {
+  background-color: transparent;
+  border-style: solid;
+  border-width: 1px;
+  border-color: transparent;
+  border-image-source: var(--swatch-flat-card);
+  border-image-slice: 56 fill;
+  border-image-width: 24px;
+  border-image-repeat: stretch;
+  box-shadow: var(--swatch-flat-shadow);
 }
 
 @utility liquid-enter {

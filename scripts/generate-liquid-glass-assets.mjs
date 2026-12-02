@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 /**
- * Deterministic 3D Liquid Glass Static WebP Asset Generator
+ * Deterministic Multi-Theme Static WebP Asset Generator
  *
  * Generates:
- * 1. High-resolution (1920x1080), spatially dithered ambient backdrop WebPs
- *    for Light and Dark (+10% lighter slate) themes using exact-RGB near-lossless
+ * 1. High-resolution (1600x900), Bayer-dithered ambient backdrop WebPs for
+ *    Light and Dark (+10% lighter slate) color modes using lossless exact-RGB
  *    VP8L encoding (zero YUV 4:2:0 chroma blotching, zero 8-bit gradient banding).
- * 2. 2x HiDPI lossless WebP 9-patch surface sprites (`card`, `card-hover`,
- *    `control`, `bar`, `sheet`, `well`, `brand`) for both themes using exact
- *    signed-distance-field (SDF) anti-aliased rounded geometry and analytic
- *    3D specular rim & bevel shading.
+ * 2. Two selectable 2x HiDPI lossless WebP 9-patch surface sets (`card`,
+ *    `card-hover`, `control`, `bar`, `sheet`, `well`, `brand`) for Light & Dark:
+ *    - `themes/liquid-glass/` ("Glassmorphism 3D"): full 3D specular rim & bevel depth.
+ *    - `themes/glassmorphism/` ("Glassmorphism"): flatter frosted plane with half
+ *      the highlight spread/depth and half the shadow spread/depth.
  *
  * Run via: npm run generate:glass-assets
  */
@@ -18,7 +19,37 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 
-const OUTPUT_DIR = path.resolve('packages/client/static/themes/liquid-glass');
+const OUTPUT_ROOT = path.resolve('packages/client/static/themes');
+const LIQUID_GLASS_DIR = path.join(OUTPUT_ROOT, 'liquid-glass');
+const GLASSMORPHISM_DIR = path.join(OUTPUT_ROOT, 'glassmorphism');
+
+/**
+ * Theme shading profiles controlling baked 9-patch highlight & shadow geometry.
+ * `glass-3d` uses 1.0x multipliers to preserve the existing Glassmorphism 3D
+ * WebP sprites unchanged; `glass-flat` halves highlight & shadow spread/depth.
+ */
+const THEME_PROFILES = [
+  {
+    id: 'glass-3d',
+    dir: LIQUID_GLASS_DIR,
+    relDir: 'liquid-glass',
+    highlightSpreadScale: 1.0,
+    highlightDepthScale: 1.0,
+    shadowSpreadScale: 1.0,
+    shadowDepthScale: 1.0,
+    fillGradientScale: 1.0,
+  },
+  {
+    id: 'glass-flat',
+    dir: GLASSMORPHISM_DIR,
+    relDir: 'glassmorphism',
+    highlightSpreadScale: 0.5,
+    highlightDepthScale: 0.5,
+    shadowSpreadScale: 0.5,
+    shadowDepthScale: 0.5,
+    fillGradientScale: 0.5,
+  },
+];
 
 /** Clamp a floating-point number to [min, max]. */
 function clamp(v, min, max) {
@@ -107,7 +138,7 @@ function sdRoundedBox(px, py, halfW, halfH, r) {
  * and 8x8 ordered Bayer spatial dithering, encoded with lossless exact-RGB WebP
  * (VP8L) so there is zero 8-bit contour banding and zero YUV 4:2:0 blotchiness.
  */
-async function generateAmbientBackdrop(name, spec) {
+async function generateAmbientBackdrop(name, spec, outDir, relDir) {
   const width = 1600;
   const height = 900;
   const baseRgb = hexToRgb(spec.base);
@@ -148,7 +179,7 @@ async function generateAmbientBackdrop(name, spec) {
     }
   }
 
-  const outPath = path.join(OUTPUT_DIR, `${name}.webp`);
+  const outPath = path.join(outDir, `${name}.webp`);
   await sharp(out, { raw: { width, height, channels: 3 } })
     .webp({
       // Lossless VP8L preserves exact 24-bit RGB pixels with zero YUV 4:2:0
@@ -159,16 +190,65 @@ async function generateAmbientBackdrop(name, spec) {
     .toFile(outPath);
 
   const stat = await fs.stat(outPath);
-  return { file: `${name}.webp`, width, height, bytes: stat.size };
+  return { file: `${relDir}/${name}.webp`, width, height, bytes: stat.size };
 }
 
 /**
  * Generate a 2x HiDPI lossless WebP 9-patch surface sprite using exact SDF
- * geometry. Horizontal middle region is strictly horizontally invariant so
+ * geometry and a configurable shading profile (`glass-3d` vs flatter `glass-flat`).
+ * Horizontal middle region is strictly horizontally invariant so
  * `border-image-repeat: stretch` produces zero streaks or distortion.
  */
-async function generateNinePatchSprite(name, spec) {
+async function generateNinePatchSprite(name, spec, profile) {
   const { width, height, radius, mode } = spec;
+  const {
+    highlightSpreadScale: hs,
+    highlightDepthScale: hd,
+    shadowSpreadScale: ss,
+    shadowDepthScale: sd,
+    fillGradientScale: fg,
+  } = profile;
+
+  // Flatten vertical fill gradient proportionally to fillGradientScale while
+  // keeping the exact same average glass luminance & alpha.
+  const midFill = [
+    (spec.fillTop[0] + spec.fillBottom[0]) * 0.5,
+    (spec.fillTop[1] + spec.fillBottom[1]) * 0.5,
+    (spec.fillTop[2] + spec.fillBottom[2]) * 0.5,
+    (spec.fillTop[3] + spec.fillBottom[3]) * 0.5,
+  ];
+  const fillTop = [
+    lerp(midFill[0], spec.fillTop[0], fg),
+    lerp(midFill[1], spec.fillTop[1], fg),
+    lerp(midFill[2], spec.fillTop[2], fg),
+    lerp(midFill[3], spec.fillTop[3], fg),
+  ];
+  const fillBottom = [
+    lerp(midFill[0], spec.fillBottom[0], fg),
+    lerp(midFill[1], spec.fillBottom[1], fg),
+    lerp(midFill[2], spec.fillBottom[2], fg),
+    lerp(midFill[3], spec.fillBottom[3], fg),
+  ];
+
+  // Precompute spread parameters (evaluate identically to original 3D constants at 1.0)
+  const sheenSpread = 0.42 * hs;
+  const topSpecSpread = 0.42 * hs;
+  const rimOuter1 = 0.8 + 1.4 * hs;
+  const rimInner0 = 0.8 + 1.8 * hs;
+  const rimInner1 = 0.8 + 4.4 * hs;
+  const topGlowEnd = 1.5 + 14.5 * hs;
+  const borderTopSpread = 0.25 * hs;
+
+  const bottomStart = 0.96 - 0.34 * ss;
+  const bOuter1 = 0.8 + 1.2 * ss;
+  const bInner0 = 0.8 + 2.0 * ss;
+  const bInner1 = 0.8 + 4.7 * ss;
+
+  const wellTopSpread = 14 * ss;
+  const wellSideSpread = 6 * ss;
+  const lipBandStart = 1.5 + 3.5 * hs;
+  const lipVertStart = 0.96 - 0.31 * hs;
+
   const rgba = Buffer.allocUnsafe(width * height * 4);
   const halfW = width / 2;
   const halfH = height / 2;
@@ -183,7 +263,10 @@ async function generateNinePatchSprite(name, spec) {
 
     for (let x = 0; x < width; x++) {
       const px = x + 0.5 - halfW;
-      const dist = radius > 0 ? sdRoundedBox(px, py, halfW, halfH, radius) : Math.max(Math.abs(px) - halfW, Math.abs(py) - halfH);
+      const dist =
+        radius > 0
+          ? sdRoundedBox(px, py, halfW, halfH, radius)
+          : Math.max(Math.abs(px) - halfW, Math.abs(py) - halfH);
 
       // Anti-aliased shape coverage (1 inside, 0 outside)
       const coverage = clamp(0.5 - dist, 0, 1);
@@ -199,22 +282,22 @@ async function generateNinePatchSprite(name, spec) {
 
       // Compute base glass fill (vertical gradient + optional upper glossy band)
       const gradT = smoothstep(0, 1, ny);
-      const baseR = lerp(spec.fillTop[0], spec.fillBottom[0], gradT);
-      const baseG = lerp(spec.fillTop[1], spec.fillBottom[1], gradT);
-      const baseB = lerp(spec.fillTop[2], spec.fillBottom[2], gradT);
-      const baseA = lerp(spec.fillTop[3], spec.fillBottom[3], gradT);
+      const baseR = lerp(fillTop[0], fillBottom[0], gradT);
+      const baseG = lerp(fillTop[1], fillBottom[1], gradT);
+      const baseB = lerp(fillTop[2], fillBottom[2], gradT);
+      const baseA = lerp(fillTop[3], fillBottom[3], gradT);
 
       const pixel = { r: baseR, g: baseG, b: baseB, a: baseA };
 
       // Subtle upper refractive glass sheen (1D vertical so 9-patch stretch is clean)
       if (spec.sheenAlpha > 0) {
-        const sheenMask = Math.pow(1 - smoothstep(0, 0.42, ny), 1.8);
+        const sheenMask = Math.pow(1 - smoothstep(0, sheenSpread, ny), 1.8);
         compositeOver(
           pixel,
           spec.sheenRgb[0],
           spec.sheenRgb[1],
           spec.sheenRgb[2],
-          sheenMask * spec.sheenAlpha
+          sheenMask * spec.sheenAlpha * hd
         );
       }
 
@@ -223,8 +306,8 @@ async function generateNinePatchSprite(name, spec) {
 
       if (mode === 'well') {
         // Recessed optical glass well: soft inner top shadow + crisp bottom catch-light
-        const topDepth = clamp(1 - y / 14, 0, 1);
-        const topShadow = topDepth * topDepth * spec.innerShadowAlpha;
+        const topDepth = clamp(1 - y / wellTopSpread, 0, 1);
+        const topShadow = topDepth * topDepth * spec.innerShadowAlpha * sd;
         compositeOver(
           pixel,
           spec.innerShadowRgb[0],
@@ -234,7 +317,7 @@ async function generateNinePatchSprite(name, spec) {
         );
 
         // Subtle side inner inset shading near left/right walls
-        const sideWall = smoothstep(6, 0, innerDist) * 0.35 * spec.innerShadowAlpha;
+        const sideWall = smoothstep(wellSideSpread, 0, innerDist) * 0.35 * spec.innerShadowAlpha * sd;
         compositeOver(
           pixel,
           spec.innerShadowRgb[0],
@@ -244,44 +327,46 @@ async function generateNinePatchSprite(name, spec) {
         );
 
         // Delicate bottom inner catch-light lip
-        const bottomLipMask = smoothstep(5, 1.5, innerDist) * smoothstep(0.65, 0.96, ny);
+        const bottomLipMask =
+          smoothstep(lipBandStart, 1.5, innerDist) * smoothstep(lipVertStart, 0.96, ny);
         compositeOver(
           pixel,
           spec.specularRgb[0],
           spec.specularRgb[1],
           spec.specularRgb[2],
-          bottomLipMask * spec.specularAlpha
+          bottomLipMask * spec.specularAlpha * hd
         );
       } else {
-        // Elevated 3D Liquid Glass: crisp curved top specular rim + bottom bevel
-        // Top rim concentrates around top edge & upper corner shoulders
-        const topWeight = 1 - smoothstep(0.0, 0.42, ny);
-        // 2px crisp rim at 2x HiDPI (= 1 CSS px), inset 1.5px from outer hairline
-        const rimBand = smoothstep(0.8, 2.2, innerDist) * (1 - smoothstep(2.6, 5.2, innerDist));
-        const rimAlpha = rimBand * topWeight * spec.specularAlpha;
+        // Elevated Glass: curved top specular rim + bottom bevel scaled by theme profile
+        const topWeight = 1 - smoothstep(0.0, topSpecSpread, ny);
+        const rimBand =
+          smoothstep(0.8, rimOuter1, innerDist) * (1 - smoothstep(rimInner0, rimInner1, innerDist));
+        const rimAlpha = rimBand * topWeight * spec.specularAlpha * hd;
         compositeOver(pixel, spec.specularRgb[0], spec.specularRgb[1], spec.specularRgb[2], rimAlpha);
 
         // Soft secondary top bevel halo just inside the specular rim
-        const softTopGlow = (1 - smoothstep(1.5, 16, y)) * spec.topGlowAlpha;
+        const softTopGlow = (1 - smoothstep(1.5, topGlowEnd, y)) * spec.topGlowAlpha * hd;
         compositeOver(pixel, spec.specularRgb[0], spec.specularRgb[1], spec.specularRgb[2], softTopGlow);
 
-        // Subtle lower inner bevel shade for physical glass thickness
-        const bottomWeight = smoothstep(0.62, 0.96, ny);
-        const bottomBand = smoothstep(0.8, 2.0, innerDist) * (1 - smoothstep(2.8, 5.5, innerDist));
+        // Lower inner bevel shade for physical glass thickness
+        const bottomWeight = smoothstep(bottomStart, 0.96, ny);
+        const bottomBand =
+          smoothstep(0.8, bOuter1, innerDist) * (1 - smoothstep(bInner0, bInner1, innerDist));
         compositeOver(
           pixel,
           spec.bevelBottomRgb[0],
           spec.bevelBottomRgb[1],
           spec.bevelBottomRgb[2],
-          bottomBand * bottomWeight * spec.bevelBottomAlpha
+          bottomBand * bottomWeight * spec.bevelBottomAlpha * sd
         );
       }
 
       // Crisp 2px (1 CSS px at 2x) perimeter hairline border
       if (spec.borderAlpha > 0) {
         const borderBand = 1 - smoothstep(1.2, 2.4, innerDist);
-        // Slightly brighten the top border edge for optical refraction
-        const topBoost = mode === 'well' ? 0 : (1 - smoothstep(0.0, 0.25, ny)) * spec.borderTopBoost;
+        // Brighten the top border edge for optical refraction
+        const topBoost =
+          mode === 'well' ? 0 : (1 - smoothstep(0.0, borderTopSpread, ny)) * spec.borderTopBoost * hd;
         const bR = lerp(spec.borderRgb[0], 255, topBoost);
         const bG = lerp(spec.borderRgb[1], 255, topBoost);
         const bB = lerp(spec.borderRgb[2], 255, topBoost);
@@ -295,7 +380,7 @@ async function generateNinePatchSprite(name, spec) {
     }
   }
 
-  const outPath = path.join(OUTPUT_DIR, `${name}.webp`);
+  const outPath = path.join(profile.dir, `${name}.webp`);
   await sharp(rgba, { raw: { width, height, channels: 4 } })
     .webp({
       lossless: true,
@@ -304,7 +389,7 @@ async function generateNinePatchSprite(name, spec) {
     .toFile(outPath);
 
   const stat = await fs.stat(outPath);
-  return { file: `${name}.webp`, width, height, bytes: stat.size };
+  return { file: `${profile.relDir}/${name}.webp`, width, height, bytes: stat.size };
 }
 
 const AMBIENT_SPECS = {
@@ -602,21 +687,25 @@ const NINE_PATCH_SPECS = {
 };
 
 async function main() {
-  await fs.mkdir(OUTPUT_DIR, { recursive: true });
+  await fs.mkdir(LIQUID_GLASS_DIR, { recursive: true });
+  await fs.mkdir(GLASSMORPHISM_DIR, { recursive: true });
   const results = [];
 
   for (const [name, spec] of Object.entries(AMBIENT_SPECS)) {
-    results.push(await generateAmbientBackdrop(name, spec));
+    results.push(await generateAmbientBackdrop(name, spec, LIQUID_GLASS_DIR, 'liquid-glass'));
   }
-  for (const [name, spec] of Object.entries(NINE_PATCH_SPECS)) {
-    results.push(await generateNinePatchSprite(name, spec));
+
+  for (const profile of THEME_PROFILES) {
+    for (const [name, spec] of Object.entries(NINE_PATCH_SPECS)) {
+      results.push(await generateNinePatchSprite(name, spec, profile));
+    }
   }
 
   let totalBytes = 0;
   for (const r of results) {
     totalBytes += r.bytes;
     console.log(
-      `[glass-assets] ${r.file.padEnd(28)} ${String(r.width + 'x' + r.height).padEnd(10)} ${(r.bytes / 1024).toFixed(1).padStart(6)} KB`
+      `[glass-assets] ${r.file.padEnd(44)} ${String(r.width + 'x' + r.height).padEnd(10)} ${(r.bytes / 1024).toFixed(1).padStart(6)} KB`
     );
   }
   console.log(`[glass-assets] Generated ${results.length} WebP assets (${(totalBytes / 1024).toFixed(1)} KB total)`);

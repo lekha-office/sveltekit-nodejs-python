@@ -4,10 +4,12 @@
   import { page } from '$app/stores';
   import {
     AlertCircle,
+    CheckCircle2,
     ChevronRight,
     Download,
     FlaskConical,
     House,
+    Layers,
     LogIn,
     LogOut,
     Moon,
@@ -22,7 +24,7 @@
   import { Button, Separator, Sheet, Switch, cn } from '$lib/components/ui/index.js';
   import { configCtrl } from '$lib/controllers/ConfigCtrl.svelte.js';
   import { authCtrl } from '$lib/controllers/AuthCtrl.svelte.js';
-  import { themeCtrl } from '$lib/controllers/ThemeCtrl.svelte.js';
+  import { THEME_STYLE_OPTIONS, themeCtrl } from '$lib/controllers/ThemeCtrl.svelte.js';
   import { notesCtrl } from '$lib/controllers/NotesCtrl.svelte.js';
   import { errorCtrl } from '$lib/controllers/ErrorCtrl.svelte.js';
   import { pwaService } from '$lib/services/pwa.svelte.js';
@@ -259,13 +261,47 @@
     <div class="flex min-h-[56px] items-center justify-between rounded-2xl liquid-glass-well px-4">
       <div class="space-y-0.5">
         <p class="text-sm font-medium text-ink">Dark Mode</p>
-        <p class="text-xs text-muted">Switch pearl light or obsidian glass</p>
+        <p class="text-xs text-muted">Switch pearl light or deep slate</p>
       </div>
       <Switch
         checked={themeCtrl.mode === 'dark'}
         ariaLabel="Toggle dark mode"
         onCheckedChange={(checked) => themeCtrl.setTheme(checked ? 'dark' : 'light')}
       />
+    </div>
+
+    <div class="space-y-2 rounded-2xl liquid-glass-well p-3">
+      <div class="flex items-center justify-between px-1">
+        <span class="flex items-center gap-1.5 text-xs font-semibold text-ink">
+          <Layers size={14} class="text-brand" aria-hidden="true" />
+          <span>Surface Theme</span>
+        </span>
+        <span class="text-xs text-muted">{themeCtrl.activeStyleOption.label}</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Surface theme">
+        {#each THEME_STYLE_OPTIONS as option (option.id)}
+          {@const selected = themeCtrl.style === option.id}
+          <button
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            data-testid={`sheet-theme-style-${option.id}`}
+            onclick={() => themeCtrl.setStyle(option.id)}
+            class={cn(
+              'flex min-h-[44px] cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold touch-manipulation',
+              'transition-transform duration-150 active:scale-[0.98]',
+              selected
+                ? 'liquid-glass-control ring-2 ring-brand/70 text-ink'
+                : 'bg-subtle/40 text-muted hover:text-ink'
+            )}
+          >
+            <span class="truncate">{option.label}</span>
+            {#if selected}
+              <CheckCircle2 size={15} class="shrink-0 text-brand" aria-hidden="true" />
+            {/if}
+          </button>
+        {/each}
+      </div>
     </div>
 
     {#if pwaService.installAvailable}
