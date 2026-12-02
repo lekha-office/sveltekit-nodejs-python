@@ -77,14 +77,14 @@
         onclick={() => themeCtrl.setTheme('light')}
         class={cn(
           'flex min-h-[76px] cursor-pointer items-center justify-between rounded-2xl p-4 text-left touch-manipulation',
-          'transition-[transform,box-shadow,border-color] duration-150 active:scale-[0.985]',
+          'transition-transform duration-150 active:scale-[0.985]',
           themeCtrl.mode === 'light'
-            ? 'liquid-glass border-brand/60 text-ink'
+            ? 'liquid-glass-control ring-2 ring-brand/70 text-ink'
             : 'liquid-glass-well text-muted hover:text-ink'
         )}
       >
         <div class="flex items-center gap-3.5">
-          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl liquid-glass text-ink">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl liquid-glass-control text-ink">
             <Sun size={19} aria-hidden="true" />
           </span>
           <div>
@@ -102,19 +102,19 @@
         onclick={() => themeCtrl.setTheme('dark')}
         class={cn(
           'flex min-h-[76px] cursor-pointer items-center justify-between rounded-2xl p-4 text-left touch-manipulation',
-          'transition-[transform,box-shadow,border-color] duration-150 active:scale-[0.985]',
+          'transition-transform duration-150 active:scale-[0.985]',
           themeCtrl.mode === 'dark'
-            ? 'liquid-glass border-brand/60 text-ink'
+            ? 'liquid-glass-control ring-2 ring-brand/70 text-ink'
             : 'liquid-glass-well text-muted hover:text-ink'
         )}
       >
         <div class="flex items-center gap-3.5">
-          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl liquid-glass text-ink">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl liquid-glass-control text-ink">
             <Moon size={19} aria-hidden="true" />
           </span>
           <div>
             <p class="font-display text-sm font-semibold text-ink">Dark Glass</p>
-            <p class="text-xs text-muted">Obsidian sapphire frosted depth</p>
+            <p class="text-xs text-muted">Deep slate frosted glass depth</p>
           </div>
         </div>
         {#if themeCtrl.mode === 'dark'}

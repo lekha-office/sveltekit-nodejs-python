@@ -65,21 +65,8 @@
   }
 </script>
 
-<!-- GPU-Composited Ambient Refractive Light Field (powers 3D Liquid Glass refraction) -->
-<div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-canvas" aria-hidden="true">
-  <div
-    class="liquid-orb-a absolute -left-24 -top-24 h-[28rem] w-[28rem] rounded-full blur-3xl sm:h-[36rem] sm:w-[36rem]"
-    style="background: radial-gradient(circle, var(--orb-1) 0%, transparent 70%);"
-  ></div>
-  <div
-    class="liquid-orb-b absolute -right-24 top-1/4 h-[26rem] w-[26rem] rounded-full blur-3xl sm:h-[34rem] sm:w-[34rem]"
-    style="background: radial-gradient(circle, var(--orb-2) 0%, transparent 70%);"
-  ></div>
-  <div
-    class="liquid-orb-a absolute bottom-0 left-1/3 h-[24rem] w-[24rem] rounded-full blur-3xl sm:h-[32rem] sm:w-[32rem]"
-    style="background: radial-gradient(circle, var(--orb-3) 0%, transparent 70%);"
-  ></div>
-</div>
+<!-- Static High-Res Dithered WebP Ambient Backdrop (zero live blur / zero idle GPU loops) -->
+<div class="pointer-events-none fixed inset-0 -z-10 liquid-ambient-backdrop" aria-hidden="true"></div>
 
 <div class="relative flex min-h-dvh flex-col text-ink">
   <!-- Compact 3D Liquid Glass Top App Bar (56px height) -->
@@ -112,8 +99,8 @@
             aria-current={active ? 'page' : undefined}
             class={cn(
               'inline-flex min-h-[44px] items-center gap-2 rounded-2xl px-3.5 text-sm font-medium no-underline whitespace-nowrap shrink-0 touch-manipulation',
-              'transition-[background-color,color,transform,box-shadow] duration-150 active:scale-[0.97]',
-              active ? 'liquid-glass text-brand' : 'text-muted hover:bg-subtle/70 hover:text-ink'
+              'transition-[background-color,color,transform] duration-150 active:scale-[0.97]',
+              active ? 'liquid-glass-control text-brand' : 'text-muted hover:bg-subtle/70 hover:text-ink'
             )}
           >
             <NavIcon size={17} aria-hidden="true" />
@@ -163,7 +150,7 @@
             type="button"
             aria-label="Open account sheet"
             onclick={() => (accountSheetOpen = true)}
-            class="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-2 rounded-2xl liquid-glass px-2.5 text-sm font-medium text-ink transition-[transform,box-shadow] duration-150 active:scale-95 touch-manipulation sm:px-3.5"
+            class="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-2 rounded-2xl liquid-glass-control px-2.5 text-sm font-medium text-ink transition-transform duration-150 active:scale-95 touch-manipulation sm:px-3.5"
           >
             <User size={18} class="shrink-0 text-brand" aria-hidden="true" />
             <span class="hidden max-w-[110px] truncate sm:inline">
@@ -183,7 +170,7 @@
   <!-- PWA Update Notification Bar -->
   {#if pwaService.updateAvailable}
     <div
-      class="border-b border-line bg-brand-soft/80 backdrop-blur-md px-4 py-2.5 text-sm font-medium text-ink"
+      class="border-b border-brand/25 liquid-glass-bar px-4 py-2.5 text-sm font-medium text-ink"
       role="status"
       data-notification
       data-message-type="info"
@@ -203,7 +190,7 @@
     <div class="mx-auto mt-4 w-full max-w-6xl space-y-2 px-4 sm:px-6 lg:px-8" role="alert">
       {#each $errorCtrl as err (err.id)}
         <div
-          class="flex items-center justify-between gap-3 rounded-2xl liquid-glass border-danger/30 px-4 py-3 text-sm text-ink liquid-enter"
+          class="flex items-center justify-between gap-3 rounded-2xl liquid-glass-control ring-1 ring-danger/35 px-4 py-3 text-sm text-ink liquid-enter"
           data-message-type="error"
         >
           <div class="flex min-w-0 items-center gap-2.5">
@@ -241,8 +228,8 @@
           aria-current={active ? 'page' : undefined}
           class={cn(
             'relative flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-2xl no-underline touch-manipulation',
-            'transition-[color,transform,background-color,box-shadow] duration-150 active:scale-95',
-            active ? 'liquid-glass text-brand' : 'text-muted'
+            'transition-[color,transform] duration-150 active:scale-95',
+            active ? 'liquid-glass-control text-brand' : 'text-muted'
           )}
         >
           <span class="relative inline-flex items-center justify-center">

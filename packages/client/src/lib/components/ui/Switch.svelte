@@ -36,8 +36,8 @@
 >
   <span
     class={cn(
-      'inline-flex h-7 w-12 items-center rounded-full p-0.5 transition-[background,box-shadow,border-color] duration-200 ease-out',
-      checked ? 'liquid-glass-brand border border-white/25' : 'liquid-glass-well'
+      'inline-flex h-7 w-12 items-center rounded-full p-0.5 transition-opacity duration-150 ease-out',
+      checked ? 'liquid-glass-brand' : 'liquid-glass-well'
     )}
   >
     <BitsSwitch.Thumb

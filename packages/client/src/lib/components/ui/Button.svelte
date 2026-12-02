@@ -8,7 +8,7 @@
     base: [
       'inline-flex items-center justify-center gap-2 rounded-2xl font-medium',
       'whitespace-nowrap shrink-0 select-none cursor-pointer touch-manipulation',
-      'transition-[transform,opacity,background-color,border-color,color,box-shadow] duration-150 ease-out',
+      'transition-[transform,opacity,background-color,color] duration-150 ease-out',
       'active:scale-[0.97]',
       'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand',
       'disabled:pointer-events-none disabled:opacity-50',
@@ -16,15 +16,15 @@
     variants: {
       variant: {
         primary:
-          'liquid-glass-brand text-brand-contrast border border-white/25 hover:brightness-105',
+          'liquid-glass-brand text-brand-contrast hover:brightness-105',
         secondary:
-          'liquid-glass text-ink hover:brightness-[1.03] dark:hover:brightness-110',
+          'liquid-glass-control text-ink hover:brightness-[1.03] dark:hover:brightness-110',
         outline:
-          'liquid-glass-well text-ink hover:bg-surface active:bg-subtle',
+          'liquid-glass-well text-ink hover:brightness-[1.03] dark:hover:brightness-110',
         ghost:
           'bg-transparent text-muted hover:text-ink hover:bg-subtle/70 active:bg-subtle',
         destructive:
-          'bg-danger-soft text-danger border border-danger/25 backdrop-blur-md hover:bg-danger hover:text-white active:bg-danger active:text-white',
+          'bg-danger-soft text-danger border border-danger/30 hover:bg-danger hover:text-white active:bg-danger active:text-white',
       },
       size: {
         sm: 'min-h-[44px] px-3.5 text-sm',

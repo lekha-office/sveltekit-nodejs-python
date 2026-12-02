@@ -18,6 +18,7 @@
     "dev:client": "npm run dev --workspace=packages/client",
     "dev:python": "bash ./scripts/run-python-service.sh --reload --reload-dir app",
     "setup:python": "bash ./scripts/setup-python-service.sh",
+    "generate:glass-assets": "node scripts/generate-liquid-glass-assets.mjs",
     "build": "npm run build:shared && npm run build:server && npm run build:client",
     "build:shared": "npm run build --workspace=packages/shared-lib",
     "build:server": "npm run build --workspace=packages/server",
@@ -37,6 +38,7 @@
   "devDependencies": {
     "@playwright/test": "^1.50.1",
     "concurrently": "^9.1.2",
+    "sharp": "^0.35.6",
     "typescript": "^5.7.3",
     "vitest": "^3.0.0"
   }

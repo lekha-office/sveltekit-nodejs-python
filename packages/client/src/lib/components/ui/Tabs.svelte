@@ -40,8 +40,8 @@
         value={item.value}
         class={cn(
           'inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3.5 text-sm font-medium whitespace-nowrap shrink-0 touch-manipulation',
-          'text-muted transition-[background-color,color,transform,box-shadow] duration-150 active:scale-[0.97]',
-          'data-[state=active]:liquid-glass data-[state=active]:text-ink'
+          'text-muted transition-[color,transform] duration-150 active:scale-[0.97]',
+          'data-[state=active]:liquid-glass-control data-[state=active]:text-ink'
         )}
       >
         <span>{item.label}</span>

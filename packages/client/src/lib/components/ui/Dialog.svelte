@@ -29,12 +29,12 @@
 <BitsDialog.Root bind:open {onOpenChange}>
   <BitsDialog.Portal>
     <BitsDialog.Overlay
-      class="fixed inset-0 z-50 bg-ink/35 backdrop-blur-md liquid-fade-in"
+      class="fixed inset-0 z-50 bg-slate-950/45 dark:bg-slate-950/60 liquid-fade-in"
     />
     <BitsDialog.Content
       class={cn(
-        'fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col rounded-t-[28px] liquid-glass-bar border-t border-line text-ink liquid-sheet-in',
-        'sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[calc(100%-2rem)] sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl sm:border',
+        'fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col rounded-t-[28px] liquid-glass-sheet text-ink liquid-sheet-in',
+        'sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[calc(100%-2rem)] sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl',
         'pb-[max(1.25rem,env(safe-area-inset-bottom))] focus:outline-none',
         className
       )}

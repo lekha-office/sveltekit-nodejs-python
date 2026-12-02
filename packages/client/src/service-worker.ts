@@ -149,8 +149,8 @@ sw.addEventListener('fetch', (event: FetchEvent) => {
     return;
   }
 
-  // Immutable chunks & precached assets: Cache-First
-  if (url.pathname.includes('/_app/immutable/')) {
+  // Immutable chunks & precached theme textures: Cache-First
+  if (url.pathname.includes('/_app/immutable/') || url.pathname.startsWith('/themes/')) {
     event.respondWith(
       (async () => {
         const cached = await caches.match(req);
