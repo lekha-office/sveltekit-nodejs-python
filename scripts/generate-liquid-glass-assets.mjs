@@ -215,9 +215,7 @@ async function generateAmbientBackdrop(name, spec, outDir, relDir) {
   const outPath = path.join(outDir, `${name}.webp`);
   await sharp(out, { raw: { width, height, channels: 3 } })
     .webp({
-      // Lossless VP8L preserves exact 24-bit RGB pixels with zero YUV 4:2:0
-      // chroma subsampling, completely eliminating blotchy gradient blocks.
-      lossless: true,
+      quality: 82,
       effort: 6,
     })
     .toFile(outPath);
